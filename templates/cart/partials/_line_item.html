@@ -1,0 +1,40 @@
+{% load i18n core_tags %}
+{# One bag line. Args: line, variant ("page" or "drawer") #}
+<li class="line {% if layout == 'page' %}line--page{% endif %}" data-line="{{ line.variant.pk }}">
+  <a class="line__media" href="{{ line.product.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+    {% include "components/product_media.html" with product=line.product %}
+  </a>
+  <div class="line__info">
+    <a class="line__title" href="{{ line.product.get_absolute_url }}">{{ line.product.name }}</a>
+    {% with sizes=line.product.variants.all %}{% if sizes|length > 1 %}
+      <form class="line__size" method="post" action="{% url 'cart:swap' line.variant.pk %}" data-cart-swap>
+        {% csrf_token %}
+        <label><span class="sr-only">{% translate "Size" %}</span>
+          <select class="line__size-select" name="variant_id" aria-label="{% blocktranslate with name=line.product.name %}Size of {{ name }}{% endblocktranslate %}">
+            {% for v in sizes %}<option value="{{ v.pk }}" {% if v.pk == line.variant.pk %}selected{% endif %} {% if not v.in_stock %}disabled{% endif %}>{{ v.label }} · {{ v.price|currency }}{% if not v.in_stock %} — {% translate "sold out" %}{% endif %}</option>{% endfor %}
+          </select>
+        </label>
+        <noscript><button class="link-btn" type="submit">{% translate "Change" %}</button></noscript>
+      </form>
+      <p class="line__meta">{{ line.product.get_concentration_display }}</p>
+    {% else %}
+      <p class="line__meta">{{ line.variant.label }} · {{ line.product.get_concentration_display }}</p>
+    {% endif %}{% endwith %}
+    {% if line.variant.is_low_stock %}<p class="line__meta text-gold">{% blocktranslate with n=line.variant.stock_quantity %}Only {{ n }} left{% endblocktranslate %}</p>{% endif %}
+    <div class="line__controls">
+      <form method="post" action="{% url 'cart:update' line.variant.pk %}" data-cart-update>
+        {% csrf_token %}
+        {% include "components/qty_stepper.html" with value=line.quantity max=line.max_quantity size="sm" %}
+        <button class="sr-only" type="submit">{% translate "Update" %}</button>
+      </form>
+      <form method="post" action="{% url 'cart:remove' line.variant.pk %}" data-cart-remove>
+        {% csrf_token %}
+        <button class="link-btn" type="submit">{% translate "Remove" %}</button>
+      </form>
+    </div>
+  </div>
+  <p class="line__price">
+    {{ line.line_total|currency }}
+    {% if line.quantity > 1 %}<span class="line__unit">{{ line.unit_price|currency }} {% translate "each" %}</span>{% endif %}
+  </p>
+</li>

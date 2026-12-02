@@ -1,0 +1,120 @@
+{% load i18n core_tags %}
+<div class="filters-backdrop" data-filters-close></div>
+<aside class="filters" id="shop-filters" aria-label="{% translate 'Filters' %}" data-filters>
+  <form id="shop-filter-form" class="filters__form" method="get" action="" data-filter-form>
+    <div class="filters__head">
+      <p class="filters__title">{% icon 'sliders' 18 %} {% translate "Refine" %}</p>
+      <button class="icon-btn filters__close" type="button" data-filters-close aria-label="{% translate 'Close filters' %}">{% icon 'close' 22 %}</button>
+    </div>
+    <div class="filters__body">
+      <div class="filter-search">
+        {% icon 'search' 16 %}
+        <input class="filter-search__input" type="search" name="q" value="{{ filter.query }}" placeholder="{% translate 'Search within results' %}" aria-label="{% translate 'Search' %}" data-filter-input data-debounce>
+      </div>
+
+      {% with facets=filter.facets %}
+      <details class="filter-group" open>
+        <summary>{% translate "Scent family" %} {% icon 'chevron-down' 16 %}</summary>
+        <div class="filter-group__body">
+          {% for opt in facets.scent %}
+            <label class="filter-option">
+              <input type="checkbox" name="scent" value="{{ opt.value }}" {% if opt.checked %}checked{% endif %} data-filter-input>
+              <span class="filter-option__box">{% icon 'check' 12 %}</span>
+              <span class="scent-dot scent-dot--{{ opt.value }}"></span>
+              <span class="filter-option__label">{{ opt.label }}</span>
+              <span class="filter-option__count">{{ opt.count }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </details>
+
+      {% with notes=filter.note_facets %}{% if notes %}
+      <details class="filter-group" open>
+        <summary>{% translate "Notes" %} {% icon 'chevron-down' 16 %}</summary>
+        <div class="filter-group__body filter-notes">
+          {% for note in notes %}
+            <label class="filter-note" style="--tint: {{ note.tint }}" title="{{ note.description|default:note.family.name }}">
+              <input type="checkbox" name="note" value="{{ note.slug }}" {% if note.checked %}checked{% endif %} data-filter-input>
+              <span class="filter-note__ui">{% include "components/note_bubble.html" with note=note size="sm" %}<span class="filter-note__name">{{ note.name }}</span><small>{{ note.count }}</small></span>
+            </label>
+          {% endfor %}
+        </div>
+      </details>
+      {% endif %}{% endwith %}
+
+      <details class="filter-group" open>
+        <summary>{% translate "Wearer" %} {% icon 'chevron-down' 16 %}</summary>
+        <div class="filter-group__body filter-group__body--pills">
+          {% for opt in facets.gender %}
+            <label class="filter-pill">
+              <input type="checkbox" name="gender" value="{{ opt.value }}" {% if opt.checked %}checked{% endif %} data-filter-input>
+              <span>{{ opt.label }} <small>{{ opt.count }}</small></span>
+            </label>
+          {% endfor %}
+        </div>
+      </details>
+
+      <details class="filter-group" open>
+        <summary>{% translate "Price" %} {% icon 'chevron-down' 16 %}</summary>
+        <div class="filter-group__body">
+          {% with low=filter.price_bounds.0 high=filter.price_bounds.1 %}
+          <div class="range" data-range data-min="{{ low }}" data-max="{{ high }}">
+            <div class="range__track"><span class="range__fill" data-range-fill></span></div>
+            <input class="range__input" type="range" name="price_min" min="{{ low }}" max="{{ high }}" step="{{ filter.price_step }}"
+                   value="{% if filter.price_min is not None %}{{ filter.price_min|floatformat:0 }}{% else %}{{ low }}{% endif %}" aria-label="{% translate 'Minimum price' %}" data-filter-input data-range-min>
+            <input class="range__input" type="range" name="price_max" min="{{ low }}" max="{{ high }}" step="{{ filter.price_step }}"
+                   value="{% if filter.price_max is not None %}{{ filter.price_max|floatformat:0 }}{% else %}{{ high }}{% endif %}" aria-label="{% translate 'Maximum price' %}" data-filter-input data-range-max>
+            <div class="range__values">
+              <span>{{ STORE.CURRENCY_SYMBOL }}<output data-range-out-min>{{ low }}</output></span>
+              <span>{{ STORE.CURRENCY_SYMBOL }}<output data-range-out-max>{{ high }}</output></span>
+            </div>
+          </div>
+          {% endwith %}
+        </div>
+      </details>
+
+      {% if facets.season %}
+      <details class="filter-group" open>
+        <summary>{% translate "Season" %} {% icon 'chevron-down' 16 %}</summary>
+        <div class="filter-group__body filter-group__body--pills">
+          {% for opt in facets.season %}
+            <label class="filter-pill filter-pill--icon">
+              <input type="checkbox" name="season" value="{{ opt.value }}" {% if opt.checked %}checked{% endif %} data-filter-input>
+              <span><img src="{{ opt.icon }}" alt="" width="20" height="20" loading="lazy"> {{ opt.label }} <small>{{ opt.count }}</small></span>
+            </label>
+          {% endfor %}
+        </div>
+      </details>
+      {% endif %}
+
+      <details class="filter-group" open>
+        <summary>{% translate "Concentration" %} {% icon 'chevron-down' 16 %}</summary>
+        <div class="filter-group__body">
+          {% for opt in facets.concentration %}
+            <label class="filter-option">
+              <input type="checkbox" name="concentration" value="{{ opt.value }}" {% if opt.checked %}checked{% endif %} data-filter-input>
+              <span class="filter-option__box">{% icon 'check' 12 %}</span>
+              <span class="filter-option__label">{{ opt.label }}</span>
+              <span class="filter-option__count">{{ opt.count }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </details>
+      {% endwith %}
+
+      <div class="filter-group filter-group--flags">
+        {% for flag in filter.flag_options %}
+          <label class="switch">
+            <input type="checkbox" name="{{ flag.key }}" value="1" {% if flag.checked %}checked{% endif %} data-filter-input>
+            <span class="switch__track"><span class="switch__thumb"></span></span>
+            <span>{{ flag.label }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="filters__foot">
+      <a class="btn btn--white btn--sm" href="?" data-filters-clear>{% translate "Clear all" %}</a>
+      <button class="btn btn--dark btn--sm filters__apply" type="submit" data-filters-apply>{% translate "Show results" %}</button>
+    </div>
+  </form>
+</aside>

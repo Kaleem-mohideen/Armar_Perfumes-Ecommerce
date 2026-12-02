@@ -1,0 +1,19 @@
+{% load i18n core_tags %}
+{% if user.is_authenticated %}
+<dialog class="overlay overlay--drawer-end" id="notifications-drawer" aria-label="{% translate 'Notifications' %}" data-overlay>
+  <div class="overlay__backdrop" data-overlay-close></div>
+  <div class="overlay__panel drawer">
+    <div class="drawer__head">
+      <p class="drawer__title">{% translate "Notifications" %}</p>
+      <button class="icon-btn" type="button" data-overlay-close aria-label="{% translate 'Close' %}">{% icon 'close' 22 %}</button>
+    </div>
+    <div class="drawer__body" data-notifications-body data-src="{% url 'notifications:panel' %}">
+      {% for i in "123" %}<div class="skeleton skeleton--line" style="height:56px"></div>{% endfor %}
+    </div>
+    <div class="drawer__foot notice-foot">
+      <form method="post" action="{% url 'notifications:read_all' %}" data-mark-read>{% csrf_token %}<button class="btn btn--outline btn--sm" type="submit">{% icon 'check' 14 %} {% translate "Mark all read" %}</button></form>
+      <a class="link-arrow" href="{% url 'notifications:list' %}">{% translate "View all" %} {% icon 'arrow-right' 14 'flip-rtl' %}</a>
+    </div>
+  </div>
+</dialog>
+{% endif %}

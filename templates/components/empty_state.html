@@ -1,0 +1,8 @@
+{% load core_tags %}
+{# Args: icon, title, text, action_url, action_label #}
+<div class="empty-state">
+  <span class="empty-state__icon">{% icon icon|default:'sparkle' 32 %}</span>
+  <h3 class="empty-state__title">{{ title }}</h3>
+  {% if text %}<p class="empty-state__text">{{ text }}</p>{% endif %}
+  {% if action_url %}<a class="btn btn--dark" href="{{ action_url }}">{{ action_label }}</a>{% endif %}
+</div>

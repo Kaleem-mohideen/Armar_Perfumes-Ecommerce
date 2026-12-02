@@ -1,0 +1,51 @@
+{% load i18n core_tags %}
+{# Variant picker + quantity + add to bag. Used on the product page and in quick view. Args: product, variants, selected_variant, compact #}
+<form class="buy-box" method="post" action="{% url 'cart:add' %}" data-cart-form data-product-form>
+  {% csrf_token %}
+  <div class="buy-box__price">
+    <p class="price price--lg">
+      <span class="price__now" data-price-display>{{ selected_variant.price|currency }}</span>
+      <span class="price__was" data-compare-display {% if not selected_variant.is_on_sale %}hidden{% endif %}>{{ selected_variant.compare_at_price|currency }}</span>
+      <span class="price__save" data-save {% if not selected_variant.is_on_sale %}hidden{% endif %}>{% translate "Save" %} <span data-save-pct>{{ selected_variant.discount_percent }}</span>%</span>
+    </p>
+    <p class="buy-box__tax">{% translate "Inclusive of all taxes" %}</p>
+  </div>
+
+  {% if variants %}
+  <fieldset class="variant-picker" data-variant-picker>
+    <legend class="variant-picker__legend"><span>{% translate "Size" %}: <strong data-variant-label>{{ selected_variant.label }}</strong></span></legend>
+    <div class="variant-picker__options">
+      {% for variant in variants %}
+        <label class="variant-pill {% if not variant.in_stock %}is-soldout{% endif %}">
+          <input type="radio" name="variant_id" value="{{ variant.pk }}" {% if variant.pk == selected_variant.pk %}checked{% endif %}
+                 data-price="{{ variant.price|currency }}" data-compare="{% if variant.is_on_sale %}{{ variant.compare_at_price|currency }}{% endif %}"
+                 data-discount="{{ variant.discount_percent }}" data-stock="{{ variant.stock_quantity }}" data-max="{{ variant.max_orderable }}"
+                 data-label="{{ variant.label }}" data-low="{{ STORE.LOW_STOCK_THRESHOLD }}">
+          <span class="variant-pill__ui">
+            <span class="variant-pill__size">{{ variant.label }}</span>
+            <span class="variant-pill__price">{% if variant.in_stock %}{{ variant.price|currency }}{% else %}{% translate "Sold out" %}{% endif %}</span>
+          </span>
+        </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <p class="stock-line {% if not selected_variant.in_stock %}stock-line--out{% elif selected_variant.is_low_stock %}stock-line--low{% endif %}" data-stock-line>
+    {% if not selected_variant.in_stock %}{% translate "Sold out" %}{% elif selected_variant.is_low_stock %}{% blocktranslate with n=selected_variant.stock_quantity %}Only {{ n }} left — order soon{% endblocktranslate %}{% else %}{% translate "In stock — ready to ship" %}{% endif %}
+  </p>
+
+  <div class="buy-box__actions">
+    {% include "components/qty_stepper.html" with value=1 max=selected_variant.max_orderable|default:1 %}
+    <button class="btn btn--dark btn--lg buy-box__add" type="submit" data-add-button {% if not selected_variant.in_stock %}disabled{% endif %}>
+      {% icon 'bag' 18 %} <span data-add-label>{% if selected_variant.in_stock %}{% translate "Add to bag" %}{% else %}{% translate "Sold out" %}{% endif %}</span>
+    </button>
+  </div>
+  {% if not compact %}
+    <button class="btn btn--gold btn--lg btn--block buy-box__now" type="submit" name="buy_now" value="1" data-buy-now {% if not selected_variant.in_stock %}disabled{% endif %}>
+      {% translate "Buy it now" %}
+    </button>
+  {% endif %}
+  {% else %}
+    <p class="stock-line stock-line--out">{% translate "Currently unavailable" %}</p>
+  {% endif %}
+</form>

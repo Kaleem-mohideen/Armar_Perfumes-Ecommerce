@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load i18n core_tags %}
+{% block title %}Style guide | {{ STORE.NAME }}{% endblock %}
+{% block content %}
+{% include "components/page_hero.html" with title="Design system" eyebrow="Living style guide" text="Every reusable building block of the storefront in one place. Staff only." %}
+
+<section class="section">
+  <div class="container sg">
+    <h2 class="sg__title">Colour</h2>
+    <div class="sg__swatches">
+      <div class="sg__swatch" style="background:var(--c-black)"><span>Black #06130F</span></div>
+      <div class="sg__swatch" style="background:var(--c-ink)"><span>Emerald ink #0A1C17</span></div>
+      <div class="sg__swatch" style="background:var(--c-charcoal)"><span>Emerald #0F2821</span></div>
+      <div class="sg__swatch" style="background:var(--c-emerald)"><span>Emerald light #1E4D40</span></div>
+      <div class="sg__swatch sg__swatch--light" style="background:var(--c-ivory)"><span>Pearl ivory #FAF7F1</span></div>
+      <div class="sg__swatch sg__swatch--light" style="background:var(--c-cream)"><span>Sand #F2EBDF</span></div>
+      <div class="sg__swatch sg__swatch--light" style="background:var(--c-blush)"><span>Blush #F1DFD8</span></div>
+      <div class="sg__swatch sg__swatch--light" style="background:#fff"><span>White</span></div>
+      <div class="sg__swatch sg__swatch--light" style="background:var(--grad-gold)"><span>Champagne gradient</span></div>
+      <div class="sg__swatch" style="background:var(--c-gold-deep)"><span>Gold deep #9B7A43</span></div>
+      <div class="sg__swatch" style="background:var(--c-rose)"><span>Rose #B5495B</span></div>
+      <div class="sg__swatch" style="background:var(--c-wine)"><span>Wine #7A2638</span></div>
+    </div>
+
+    <h2 class="sg__title">Typography</h2>
+    <p class="eyebrow">Eyebrow label</p>
+    <h1>Display heading — Cormorant Garamond</h1>
+    <h2>Section heading with <em class="text-gold">gold italic</em></h2>
+    <h3>Card heading</h3>
+    <p class="lead mt-2">Lead paragraph in Jost. Pure, alcohol-free attars and concentrated perfume oils.</p>
+
+    <h2 class="sg__title">Buttons</h2>
+    <div class="cluster">
+      <button class="btn btn--dark">Dark</button>
+      <button class="btn btn--gold">Gold {% icon 'arrow-right' 16 %}</button>
+      <button class="btn btn--outline">Outline</button>
+      <button class="btn btn--outline-gold">Outline gold</button>
+      <button class="btn btn--white">White</button>
+      <button class="btn btn--ghost">Ghost</button>
+      <button class="btn btn--danger">Danger</button>
+      <button class="btn btn--dark is-loading">Loading</button>
+      <button class="btn btn--dark" disabled>Disabled</button>
+    </div>
+    <div class="cluster mt-2"><button class="btn btn--gold btn--sm">Small</button><button class="btn btn--gold btn--lg">Large</button><a class="link-arrow" href="#">Link arrow {% icon 'arrow-right' 16 %}</a></div>
+    <div class="sg__dark mt-2 cluster"><button class="btn btn--gold">Gold on dark</button><button class="btn btn--outline-light">Outline light</button><button class="btn btn--light">Light</button></div>
+
+    <h2 class="sg__title">Badges, chips, status</h2>
+    <div class="cluster">
+      <span class="badge">Default</span><span class="badge badge--gold">Bestseller</span><span class="badge badge--light">New</span><span class="badge badge--sale">−20%</span><span class="badge badge--muted">Sold out</span><span class="badge badge--success">Verified</span>
+      <span class="chip">Chip</span><span class="chip chip--outline">Outline chip</span>
+      <span class="status-pill status-pill--pending">Placed</span><span class="status-pill status-pill--shipped">Shipped</span><span class="status-pill status-pill--delivered">Delivered</span><span class="status-pill status-pill--cancelled">Cancelled</span>
+    </div>
+    <div class="cluster mt-2">{% rating_stars 4.5 28 "md" True %} {% rating_stars 3.2 %}</div>
+
+    <h2 class="sg__title">Notifications</h2>
+    <div class="cluster">
+      <button class="btn btn--outline btn--sm" type="button" data-demo-toast="success">Success toast</button>
+      <button class="btn btn--outline btn--sm" type="button" data-demo-toast="error">Error toast</button>
+      <button class="btn btn--outline btn--sm" type="button" data-demo-toast="warning">Warning toast</button>
+      <button class="btn btn--outline btn--sm" type="button" data-demo-toast="info">Info toast</button>
+      <form data-confirm="This is the styled confirmation dialog used for destructive actions." data-confirm-title="Confirm dialog" data-confirm-ok="Looks good" onsubmit="event.preventDefault()">
+        <button class="btn btn--outline btn--sm" type="submit">Confirm dialog</button>
+      </form>
+    </div>
+    <p class="muted mt-2">Toasts have titles, merge duplicates (×2), stay longer for errors, and sit above open drawers. Going offline shows a sticky warning.</p>
+    <div class="alert alert--success mt-3">{% icon 'check-circle' 18 %}<p>Inline success alert.</p></div>
+    <div class="alert alert--error">{% icon 'alert' 18 %}<p>Inline error alert.</p></div>
+    <div class="alert alert--gold">{% icon 'info' 18 %}<p>Inline gold notice.</p></div>
+
+    <h2 class="sg__title">Form (rendered with <code>{% templatetag openvariable %} form {% templatetag closevariable %}</code>) — press Submit empty to see inline validation</h2>
+    <form class="panel" style="max-width:720px" onsubmit="return false">{{ demo_form }}{% include "components/qty_stepper.html" with value=2 max=5 %}<button class="btn btn--dark mt-3">Submit</button></form>
+
+    <h2 class="sg__title">Fragrance notes</h2>
+    <p class="muted mb-2">Edit notes, icons, colours and descriptions in <em>Admin → Catalogue → Notes / Note families</em>.</p>
+    <div class="cluster">
+      {% for note in demo_notes %}<span class="note-tag">{% include "components/note_bubble.html" with note=note size="xs" %} {{ note.name }}</span>{% endfor %}
+    </div>
+    <div class="cluster mt-3">
+      {% for f in demo_families %}<span title="{{ f.description }}">{% include "components/note_bubble.html" with note=f size="lg" %}</span>{% endfor %}
+    </div>
+    <div class="accord-strip accord-strip--labelled mt-3" style="max-width:560px">{% for f in demo_families|slice:":5" %}<span style="flex: {{ forloop.revcounter }}; background: {{ f.color }}"><em>{{ f.name }}</em></span>{% endfor %}</div>
+
+    <h2 class="sg__title">Product cards</h2>
+    {% include "components/card_grid.html" with products=demo_products css="product-grid--4" %}
+
+    <h2 class="sg__title">Empty state</h2>
+    {% include "components/empty_state.html" with icon="bag" title="Nothing here yet" text="Empty states guide customers to the next step." action_url="#" action_label="Call to action" %}
+  </div>
+</section>
+{% endblock %}

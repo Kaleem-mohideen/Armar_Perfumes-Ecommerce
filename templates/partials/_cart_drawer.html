@@ -1,0 +1,16 @@
+{% load i18n core_tags %}
+<dialog class="overlay overlay--drawer-end" id="cart-drawer" aria-label="{% translate 'Shopping bag' %}" data-overlay>
+  <div class="overlay__backdrop" data-overlay-close></div>
+  <div class="overlay__panel drawer">
+    <div class="drawer__head">
+      <p class="drawer__title">{% translate "Your bag" %} <span class="drawer__count" data-cart-count-label>({{ cart.count }})</span></p>
+      <button class="icon-btn" type="button" data-overlay-close aria-label="{% translate 'Close bag' %}">{% icon 'close' 22 %}</button>
+    </div>
+    {# Loaded on demand (GET /cart/drawer/) the first time the bag is opened — no cart queries on ordinary page views. #}
+    <div class="drawer__content" data-cart-drawer-body data-src="{% url 'cart:drawer' %}">
+      <div class="drawer__body" aria-hidden="true">
+        {% for i in "123" %}<div class="line"><div class="skeleton" style="aspect-ratio:4/5;width:84px"></div><div><div class="skeleton skeleton--line"></div><div class="skeleton skeleton--line w-60"></div></div><div></div></div>{% endfor %}
+      </div>
+    </div>
+  </div>
+</dialog>

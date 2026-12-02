@@ -1,0 +1,67 @@
+{% load i18n static core_tags %}
+<footer class="site-footer">
+  <section class="footer-cta" style="--bg: url('{% static "img/families/floral.jpg" %}')">
+    <div class="container footer-cta__inner">
+      <div class="footer-cta__text">
+        <p class="eyebrow eyebrow--gold">{% translate "The inner circle" %}</p>
+        <h2 class="footer-cta__title">{% translate "Letters scented with rare discoveries" %}</h2>
+        <p class="muted-on-dark">{% translate "Early access to limited distillations, private offers and the stories behind every note." %}</p>
+      </div>
+      {% include "components/newsletter_form.html" with source="footer" %}
+    </div>
+  </section>
+
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand brand--footer" href="{% url 'core:home' %}">{% include "components/logo_mark.html" %}<span class="brand__text"><span class="brand__name">{{ STORE.NAME }}</span><span class="brand__tag">{{ STORE.TAGLINE }}</span></span></a>
+      <p class="muted-on-dark">{% translate "Pure attars and concentrated perfume oils, distilled the slow, traditional way and crafted to linger on the skin." %}</p>
+      <div class="social">
+        {% if STORE.INSTAGRAM_URL %}<a href="{{ STORE.INSTAGRAM_URL }}" aria-label="Instagram" rel="noopener" target="_blank">{% icon 'instagram' 18 %}</a>{% endif %}
+        {% if STORE.FACEBOOK_URL %}<a href="{{ STORE.FACEBOOK_URL }}" aria-label="Facebook" rel="noopener" target="_blank">{% icon 'facebook' 18 %}</a>{% endif %}
+        {% if STORE.WHATSAPP_NUMBER %}<a href="https://wa.me/{{ STORE.WHATSAPP_NUMBER }}" aria-label="WhatsApp" rel="noopener" target="_blank">{% icon 'whatsapp' 18 %}</a>{% endif %}
+        <a href="mailto:{{ STORE.SUPPORT_EMAIL }}" aria-label="{% translate 'Email us' %}">{% icon 'mail' 18 %}</a>
+      </div>
+    </div>
+
+    <details class="footer-col" data-footer-col>
+      <summary>{% translate "Shop" %} {% icon 'plus' 16 %}</summary>
+      <ul>
+        <li><a href="{% url 'catalog:product_list' %}">{% translate "All fragrances" %}</a></li>
+        {% for category in nav_categories|slice:":4" %}<li><a href="{{ category.get_absolute_url }}">{{ category.name }}</a></li>{% endfor %}
+        <li><a href="{% url 'offers:list' %}">{% translate "Combo offers" %}</a></li>
+        <li><a href="{% url 'catalog:scent_finder' %}">{% translate "Scent Finder" %}</a></li>
+      </ul>
+    </details>
+    <details class="footer-col" data-footer-col>
+      <summary>{% translate "Client care" %} {% icon 'plus' 16 %}</summary>
+      <ul>
+        <li><a href="{% url 'orders:track' %}">{% translate "Track your order" %}</a></li>
+        <li><a href="{% url 'core:faq' %}">{% translate "FAQ & shipping" %}</a></li>
+        <li><a href="{% url 'core:contact' %}">{% translate "Contact concierge" %}</a></li>
+        <li><a href="{% url 'core:about' %}">{% translate "Our story" %}</a></li>
+      </ul>
+    </details>
+    <details class="footer-col" data-footer-col>
+      <summary>{% translate "Get in touch" %} {% icon 'plus' 16 %}</summary>
+      <ul>
+        <li><a href="mailto:{{ STORE.SUPPORT_EMAIL }}">{% icon 'mail' 14 %} {{ STORE.SUPPORT_EMAIL }}</a></li>
+        <li><a href="tel:{{ STORE.SUPPORT_PHONE|cut:' ' }}">{% icon 'phone' 14 %} {{ STORE.SUPPORT_PHONE }}</a></li>
+        <li><span class="muted-on-dark">{% translate "Mon – Sat, 10am – 7pm IST" %}</span></li>
+      </ul>
+    </details>
+  </div>
+
+  <div class="footer-trust container">
+    <span>{% icon 'leaf' 18 %} {% translate "Alcohol-free" %}</span>
+    <span>{% icon 'shield' 18 %} {% translate "Secure checkout" %}</span>
+    <span>{% icon 'truck' 18 %} {% translate "Pan-India delivery" %}</span>
+    <span>{% icon 'cash' 18 %} {% translate "Cash on delivery" %}</span>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="container footer-bottom__inner">
+      <p>© {% now "Y" %} {{ STORE.NAME }}. {% translate "All rights reserved." %}</p>
+      {% include "components/language_switcher.html" with variant="dark" %}
+    </div>
+  </div>
+</footer>

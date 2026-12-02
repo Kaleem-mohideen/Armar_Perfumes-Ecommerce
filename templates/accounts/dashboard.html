@@ -1,0 +1,37 @@
+{% extends "accounts/account_base.html" %}
+{% load i18n core_tags %}
+{% block title %}{% translate "My account" %} | {{ STORE.NAME }}{% endblock %}
+{% block account_content %}
+<div class="stat-cards">
+  <a class="stat-card" href="{% url 'orders:history' %}"><span class="stat-card__icon">{% icon 'package' 22 %}</span><span class="stat-card__num">{{ order_count }}</span><span class="stat-card__label">{% translate "Orders" %}</span></a>
+  <a class="stat-card" href="{% url 'wishlist:detail' %}"><span class="stat-card__icon">{% icon 'heart' 22 %}</span><span class="stat-card__num">{{ wishlist_count }}</span><span class="stat-card__label">{% translate "Saved" %}</span></a>
+  <div class="stat-card"><span class="stat-card__icon">{% icon 'star' 22 %}</span><span class="stat-card__num">{{ review_count }}</span><span class="stat-card__label">{% translate "Reviews" %}</span></div>
+</div>
+
+<div class="panel mt-3">
+  <h2 class="panel__title">{% translate "Recent orders" %} {% if recent_orders %}<a class="link-arrow" href="{% url 'orders:history' %}">{% translate "View all" %}</a>{% endif %}</h2>
+  {% if recent_orders %}
+    <ul class="order-cards">{% for order in recent_orders %}{% include "orders/partials/_order_card.html" %}{% endfor %}</ul>
+  {% else %}
+    <p class="muted">{% translate "You haven't placed an order yet." %} <a class="link" href="{% url 'catalog:product_list' %}">{% translate "Discover the collection" %}</a></p>
+  {% endif %}
+</div>
+
+<div class="account-grid mt-3">
+  <div class="panel">
+    <h2 class="panel__title">{% translate "Profile" %} <a class="link-btn" href="{% url 'accounts:profile' %}">{% translate "Edit" %}</a></h2>
+    <p><strong>{{ user.get_full_name|default:user.display_name }}</strong></p>
+    <p class="muted">{{ user.email }}{% if user.phone_number %}<br>{{ user.phone_number }}{% endif %}</p>
+  </div>
+  <div class="panel">
+    <h2 class="panel__title">{% translate "Default address" %} <a class="link-btn" href="{% url 'accounts:address_list' %}">{% translate "Manage" %}</a></h2>
+    {% if default_address %}
+      <p><strong>{{ default_address.full_name }}</strong></p>
+      <p class="muted">{% for l in default_address.lines %}{{ l }}<br>{% endfor %}</p>
+    {% else %}
+      <p class="muted">{% translate "No address saved yet." %}</p>
+      <a class="btn btn--outline btn--sm mt-2" href="{% url 'accounts:address_create' %}">{% icon 'plus' 14 %} {% translate "Add address" %}</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

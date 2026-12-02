@@ -1,0 +1,146 @@
+{% load i18n static core_tags %}
+{# Slide-out site menu with sliding sub-panels. Shared by desktop and mobile. #}
+{% url 'catalog:product_list' as shop_url %}
+<dialog class="overlay overlay--drawer-start" id="site-menu" aria-label="{% translate 'Site menu' %}" data-overlay data-site-menu>
+  <div class="overlay__backdrop" data-overlay-close></div>
+  <div class="overlay__panel sidebar">
+    <div class="sidebar__head">
+      <button class="sidebar__close" type="button" data-overlay-close>
+        {% icon 'close' 20 %}<span>{% translate "Close" %}</span>
+      </button>
+      <a class="brand brand--compact" href="{% url 'core:home' %}">{% include "components/logo_mark.html" %}<span class="brand__name">{{ STORE.NAME }}</span></a>
+    </div>
+
+    <div class="sidebar__views" data-menu-views>
+      {# ============================ MAIN VIEW ============================ #}
+      <section class="sidebar__view is-active" data-menu-view="main" aria-label="{% translate 'Main menu' %}">
+        <form class="sidebar-search" action="{{ shop_url }}" method="get" role="search">
+          {% icon 'search' 18 %}
+          <input type="search" name="q" placeholder="{% translate 'Search oud, rose, musk…' %}" aria-label="{% translate 'Search fragrances' %}">
+        </form>
+
+        {% if menu_bestselling %}
+        <div class="sidebar__block">
+          <div class="sidebar__block-head">
+            <p class="sidebar__label">{% icon 'award' 14 %} {% translate "Best-selling collections" %}</p>
+            <a class="sidebar__more" href="{{ shop_url }}?bestseller=1">{% translate "All bestsellers" %}</a>
+          </div>
+          <div class="menu-tiles">
+            {% for c in menu_bestselling %}
+              <a class="menu-tile" href="{{ c.url }}" style="--i: {{ forloop.counter }}">
+                <span class="menu-tile__media">
+                  {% if c.image %}<img src="{{ c.image }}" alt="" loading="lazy">{% endif %}
+                </span>
+                <span class="menu-tile__rank">#{{ c.rank }}</span>
+                <span class="menu-tile__body">
+                  <span class="menu-tile__name">{{ c.name }}</span>
+                  <span class="menu-tile__meta">{% blocktranslate count n=c.count %}{{ n }} fragrance{% plural %}{{ n }} fragrances{% endblocktranslate %}</span>
+                </span>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <nav class="menu-list" aria-label="{% translate 'Shop' %}">
+          <a class="menu-list__item" href="{{ shop_url }}" style="--i: 5">{% translate "Shop all fragrances" %} {% icon 'arrow-right' 18 'flip-rtl' %}</a>
+          <a class="menu-list__item" href="{{ shop_url }}?sort=newest" style="--i: 6">{% translate "New arrivals" %} <span class="menu-list__tag">{% translate "New" %}</span></a>
+          <a class="menu-list__item" href="{{ shop_url }}?bestseller=1" style="--i: 7">{% translate "Bestsellers" %}</a>
+          <button class="menu-list__item" type="button" data-menu-go="collections" style="--i: 8">{% translate "Collections" %} {% icon 'chevron-right' 18 'flip-rtl' %}</button>
+          <button class="menu-list__item" type="button" data-menu-go="families" style="--i: 9">{% translate "Scent families" %} {% icon 'chevron-right' 18 'flip-rtl' %}</button>
+          <button class="menu-list__item" type="button" data-menu-go="shopby" style="--i: 10">{% translate "Shop by" %} {% icon 'chevron-right' 18 'flip-rtl' %}</button>
+          <a class="menu-list__item" href="{% url 'offers:list' %}" style="--i: 11">{% translate "Combo offers" %} <span class="menu-list__tag menu-list__tag--rose">{% translate "Save" %}</span></a>
+          <a class="menu-list__item menu-list__item--accent" href="{% url 'catalog:scent_finder' %}" style="--i: 12">{% icon 'sparkle' 18 %} {% translate "Find your scent" %}</a>
+        </nav>
+
+        {% if menu_spotlight.name %}
+        <a class="menu-spotlight" href="{{ menu_spotlight.url }}" style="--i: 13">
+          <span class="menu-spotlight__media">{% if menu_spotlight.image %}<img src="{{ menu_spotlight.image }}" alt="" loading="lazy">{% endif %}</span>
+          <span class="menu-spotlight__body">
+            <span class="sidebar__label">{% translate "Bestseller of the moment" %}</span>
+            <span class="menu-spotlight__name">{{ menu_spotlight.name }}</span>
+            <span class="menu-spotlight__notes">{{ menu_spotlight.notes }}</span>
+            <span class="menu-spotlight__cta">{% translate "from" %} {{ menu_spotlight.price|currency }} · {% translate "Shop now" %} {% icon 'arrow-right' 14 'flip-rtl' %}</span>
+          </span>
+        </a>
+        {% endif %}
+
+        <div class="menu-links">
+          <a href="{% url 'core:about' %}">{% translate "Our story" %}</a>
+          <a href="{% url 'orders:track' %}">{% translate "Track an order" %}</a>
+          <a href="{% url 'core:faq' %}">{% translate "FAQ & shipping" %}</a>
+          <a href="{% url 'core:contact' %}">{% translate "Contact concierge" %}</a>
+        </div>
+      </section>
+
+      {# ============================ COLLECTIONS ============================ #}
+      <section class="sidebar__view is-right" inert data-menu-view="collections" aria-label="{% translate 'Collections' %}">
+        <button class="sidebar__back" type="button" data-menu-back>{% icon 'arrow-left' 18 'flip-rtl' %} {% translate "Back" %}</button>
+        <p class="sidebar__title">{% translate "Collections" %}</p>
+        <div class="menu-rows">
+          {% for category in nav_categories %}
+            <a class="menu-row" href="{{ category.get_absolute_url }}" style="--i: {{ forloop.counter }}">
+              <span class="menu-row__thumb">{% if category.image %}<img src="{{ category.image.url }}" alt="" loading="lazy">{% endif %}</span>
+              <span class="menu-row__body"><span class="menu-row__name">{{ category.name }}</span>{% if category.tagline %}<span class="menu-row__meta">{{ category.tagline }}</span>{% endif %}</span>
+              {% icon 'chevron-right' 16 'flip-rtl' %}
+            </a>
+          {% endfor %}
+        </div>
+        <a class="btn btn--gold btn--block mt-3" href="{{ shop_url }}">{% translate "Shop all fragrances" %}</a>
+      </section>
+
+      {# ============================ SCENT FAMILIES ============================ #}
+      <section class="sidebar__view is-right" inert data-menu-view="families" aria-label="{% translate 'Scent families' %}">
+        <button class="sidebar__back" type="button" data-menu-back>{% icon 'arrow-left' 18 'flip-rtl' %} {% translate "Back" %}</button>
+        <p class="sidebar__title">{% translate "Scent families" %}</p>
+        <div class="menu-rows">
+          {% for family in nav_scent_families %}
+            <a class="menu-row" href="{{ shop_url }}?scent={{ family.value }}" style="--i: {{ forloop.counter }}">
+              <span class="menu-row__thumb"><img src="{% static family.image %}" alt="" loading="lazy"></span>
+              <span class="menu-row__body"><span class="menu-row__name">{{ family.label }}</span><span class="menu-row__meta">{{ family.mood }}</span></span>
+              {% icon 'chevron-right' 16 'flip-rtl' %}
+            </a>
+          {% endfor %}
+        </div>
+        <a class="btn btn--outline-light btn--block mt-3" href="{% url 'catalog:scent_finder' %}">{% icon 'sparkle' 16 %} {% translate "Not sure? Take the quiz" %}</a>
+      </section>
+
+      {# ============================ SHOP BY ============================ #}
+      <section class="sidebar__view is-right" inert data-menu-view="shopby" aria-label="{% translate 'Shop by' %}">
+        <button class="sidebar__back" type="button" data-menu-back>{% icon 'arrow-left' 18 'flip-rtl' %} {% translate "Back" %}</button>
+        <p class="sidebar__title">{% translate "Shop by" %}</p>
+        <nav class="menu-list">
+          <a class="menu-list__item" href="{{ shop_url }}?gender=men" style="--i: 1">{% translate "For him" %} {% icon 'arrow-right' 18 'flip-rtl' %}</a>
+          <a class="menu-list__item" href="{{ shop_url }}?gender=women" style="--i: 2">{% translate "For her" %} {% icon 'arrow-right' 18 'flip-rtl' %}</a>
+          <a class="menu-list__item" href="{{ shop_url }}?gender=unisex" style="--i: 3">{% translate "Unisex" %} {% icon 'arrow-right' 18 'flip-rtl' %}</a>
+          <a class="menu-list__item" href="{{ shop_url }}?concentration=attar" style="--i: 4">{% translate "Pure attars" %} {% icon 'arrow-right' 18 'flip-rtl' %}</a>
+          <a class="menu-list__item" href="{{ shop_url }}?concentration=concentrated_oil" style="--i: 5">{% translate "Concentrated oils" %} {% icon 'arrow-right' 18 'flip-rtl' %}</a>
+          <a class="menu-list__item" href="{{ shop_url }}?price_max=1000&amp;sort=price_asc" style="--i: 6">{% translate "Gifts under ₹1,000" %} {% icon 'arrow-right' 18 'flip-rtl' %}</a>
+        </nav>
+      </section>
+
+      {# ============================ WISHLIST (loaded on demand) ============================ #}
+      <section class="sidebar__view is-right" inert data-menu-view="wishlist" id="menu-wishlist-view" aria-label="{% translate 'Wishlist' %}">
+        <button class="sidebar__back" type="button" data-menu-back>{% icon 'arrow-left' 18 'flip-rtl' %} {% translate "Back" %}</button>
+        <p class="sidebar__title">{% icon 'heart' 18 %} {% translate "Your wishlist" %}</p>
+        <div data-menu-wishlist data-src="{% url 'wishlist:panel' %}" aria-live="polite">
+          {% for i in "123" %}<div class="skeleton skeleton--line menu-wish__skeleton"></div>{% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <div class="sidebar__foot">
+      <div class="sidebar__account">
+        {% if user.is_authenticated %}
+          <a href="{% url 'accounts:dashboard' %}"><span class="avatar avatar--xs">{{ user.initials }}</span> {% translate "My account" %}</a>
+          <a href="{% url 'orders:history' %}">{% icon 'package' 16 %} {% translate "Orders" %}</a>
+        {% else %}
+          <a href="{% url 'accounts:login' %}">{% icon 'user' 16 %} {% translate "Sign in" %}</a>
+          <a href="{% url 'accounts:signup' %}">{% translate "Create account" %}</a>
+        {% endif %}
+        <a href="{% url 'wishlist:detail' %}" data-menu-go="wishlist" aria-controls="menu-wishlist-view">{% icon 'heart' 16 %} {% translate "Wishlist" %} <span class="count-badge count-badge--inline" data-wishlist-count {% if not wishlist_ids %}hidden{% endif %}>{{ wishlist_ids|length }}</span></a>
+      </div>
+      {% include "components/language_switcher.html" with variant="dark" %}
+    </div>
+  </div>
+</dialog>

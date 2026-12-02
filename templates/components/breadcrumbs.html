@@ -1,0 +1,10 @@
+{% load i18n core_tags %}
+{# Usage: {% include "components/breadcrumbs.html" with crumbs=crumbs %} where crumbs is a list of (label, url) #}
+<nav class="breadcrumbs {{ css }}" aria-label="{% translate 'Breadcrumb' %}">
+  <ol>
+    <li><a href="{% url 'core:home' %}">{% translate "Home" %}</a></li>
+    {% for label, url in crumbs %}
+      <li>{% icon 'chevron-right' 12 %}{% if url and not forloop.last %}<a href="{{ url }}">{{ label }}</a>{% else %}<span aria-current="page">{{ label }}</span>{% endif %}</li>
+    {% endfor %}
+  </ol>
+</nav>

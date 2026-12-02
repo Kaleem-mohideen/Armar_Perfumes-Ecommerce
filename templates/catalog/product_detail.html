@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% load i18n static core_tags %}
+{% block title %}{{ product.name }} — {{ product.get_concentration_display }} | {{ STORE.NAME }}{% endblock %}
+{% block meta_description %}{{ product.short_description|default:product.description|truncatechars:155 }}{% endblock %}
+{% block og_title %}{{ product.name }} | {{ STORE.NAME }}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block body_class %}page-product{% endblock %}
+
+{% block content %}
+<div class="container pdp-crumbs">{% include "components/breadcrumbs.html" with crumbs=crumbs %}</div>
+
+<section class="container pdp" data-product-page data-product-id="{{ product.pk }}">
+  {# ---------------- Gallery ---------------- #}
+  <div class="pdp__gallery" data-gallery>
+    <div class="pdp__stage" data-zoom>
+      <div class="pdp__badges">
+        {% if product.has_sale %}<span class="badge badge--sale">−{{ product.best_discount_percent }}%</span>{% endif %}
+        {% if product.is_bestseller %}<span class="badge badge--gold">{% icon 'award' 12 %} {% translate "Bestseller" %}</span>{% endif %}
+        {% if product.is_new %}<span class="badge badge--light">{% translate "New" %}</span>{% endif %}
+      </div>
+      {% with images=product.images %}
+        {% if images %}
+          {% for media in images %}
+            <img class="pdp__image {% if forloop.first %}is-active{% endif %}" src="{{ media.image.url }}" alt="{{ media.alt }}" data-gallery-image="{{ forloop.counter0 }}" {% if not forloop.first %}loading="lazy"{% endif %}>
+          {% endfor %}
+        {% else %}
+          {% include "components/product_media.html" with product=product eager=True %}
+        {% endif %}
+      {% endwith %}
+      <span class="pdp__zoom-hint hide-mobile">{% icon 'search' 14 %} {% translate "Hover to zoom" %}</span>
+    </div>
+    {% if product.images|length > 1 %}
+      <div class="pdp__thumbs" role="tablist" aria-label="{% translate 'Product images' %}">
+        {% for media in product.images %}
+          <button class="pdp__thumb {% if forloop.first %}is-active{% endif %}" type="button" data-gallery-thumb="{{ forloop.counter0 }}" aria-label="{% blocktranslate with n=forloop.counter %}Image {{ n }}{% endblocktranslate %}">
+            <img src="{{ media.image.url }}" alt="" loading="lazy">
+          </button>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% for media in product.videos|slice:":1" %}
+      <video class="pdp__video" src="{{ media.video.url }}" controls playsinline preload="metadata"></video>
+    {% endfor %}
+  </div>
+
+  {# ---------------- Info ---------------- #}
+  <div class="pdp__info">
+    <div class="pdp__sticky">
+      <div class="pdp__head">
+        <p class="eyebrow">{{ product.category.name }} · {{ product.get_concentration_display }}</p>
+        <div class="pdp__head-actions">
+          {% with url=request.build_absolute_uri %}
+          <div class="share" data-share data-title="{{ product.name }} — {{ STORE.NAME }}" data-url="{{ url }}">
+            <button class="share__toggle" type="button" data-share-toggle aria-expanded="false" aria-label="{% translate 'Share this fragrance' %}">{% icon 'share' 18 %}</button>
+            <div class="share__menu" data-share-menu hidden>
+              <a href="https://wa.me/?text={% filter urlencode %}{{ product.name }} — {{ url }}{% endfilter %}" target="_blank" rel="noopener">{% icon 'whatsapp' 16 %} WhatsApp</a>
+              <a href="mailto:?subject={% filter urlencode %}{{ product.name }} — {{ STORE.NAME }}{% endfilter %}&amp;body={% filter urlencode %}{% translate 'I thought you would love this fragrance:' %} {{ product.name }}
+{{ url }}{% endfilter %}">{% icon 'mail' 16 %} {% translate "Email" %}</a>
+              <button type="button" data-copy="{{ url }}">{% icon 'copy' 16 %} {% translate "Copy link" %}</button>
+            </div>
+          </div>
+          {% endwith %}
+          {% include "components/wishlist_button.html" with product=product css="pdp__wish" %}
+        </div>
+      </div>
+      <h1 class="pdp__title">{{ product.name }}</h1>
+      <a class="pdp__rating" href="#reviews">
+        {% if product.review_count %}
+          {% rating_stars product.avg_rating product.review_count "md" True %}
+        {% else %}
+          <span class="muted">{% translate "Be the first to review" %}</span>
+        {% endif %}
+      </a>
+      {% if product.short_description %}<p class="pdp__lead">{{ product.short_description }}</p>{% endif %}
+
+      {% with notes=product.key_notes %}{% if notes %}
+        <a class="pdp__notes" href="#notes" aria-label="{% translate 'See the full scent story' %}">
+          {% for note in notes %}<span class="note-tag">{% include "components/note_bubble.html" with note=note size="xs" %} {{ note.name }}</span>{% endfor %}
+          <span class="note-tag note-tag--more">{% translate "Scent story" %} {% icon 'arrow-right' 12 'flip-rtl' %}</span>
+        </a>
+      {% endif %}{% endwith %}
+
+      {% include "catalog/partials/_buy_box.html" %}
+
+      <div class="pdp__delivery" data-delivery-estimate data-min-days="3" data-max-days="6">
+        {% icon 'truck' 20 %}
+        <p>{% translate "Estimated delivery" %} <strong data-delivery-dates>{% translate "in 3–6 business days" %}</strong><br>
+          <small class="muted">{% blocktranslate with amount=STORE.FREE_SHIPPING_THRESHOLD|currency %}Free shipping on orders over {{ amount }}{% endblocktranslate %}</small></p>
+      </div>
+
+      <div class="perks">
+        <span class="perk"><span class="perk__icon">{% icon 'leaf' 18 %}</span>{% translate "Alcohol-free & skin-safe" %}</span>
+        <span class="perk"><span class="perk__icon">{% icon 'gift' 18 %}</span>{% translate "Complimentary gift wrap" %}</span>
+        <span class="perk"><span class="perk__icon">{% icon 'cash' 18 %}</span>{% translate "Cash on delivery" %}</span>
+        <span class="perk"><span class="perk__icon">{% icon 'shield' 18 %}</span>{% translate "100% authentic" %}</span>
+      </div>
+
+      <div class="accordion mt-4">
+        <details class="accordion__item" open>
+          <summary>{% translate "The story" %} {% icon 'plus' 18 %}</summary>
+          <div class="accordion__body">{{ product.description|default:product.short_description|linebreaks }}</div>
+        </details>
+        <details class="accordion__item">
+          <summary>{% translate "How to wear an attar" %} {% icon 'plus' 18 %}</summary>
+          <div class="accordion__body">
+            <p>{% translate "Swipe the applicator gently on your pulse points — wrists, behind the ears and the base of the neck. Don't rub: let the warmth of your skin slowly open each layer." %}</p>
+            <p>{% translate "For a lasting trail, dab a little on clothing (test on an inconspicuous area first)." %}</p>
+          </div>
+        </details>
+        <details class="accordion__item">
+          <summary>{% translate "Shipping & returns" %} {% icon 'plus' 18 %}</summary>
+          <div class="accordion__body">
+            <p>{% blocktranslate with amount=STORE.FREE_SHIPPING_THRESHOLD|currency flat=STORE.SHIPPING_FLAT_RATE|currency %}Dispatched within 24 hours. Free shipping on orders above {{ amount }}, otherwise a flat {{ flat }}.{% endblocktranslate %}</p>
+            <p>{% translate "Unopened products can be returned within 7 days of delivery." %}</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ---------------- Combo offers (lazy, removed automatically if none) ---------------- #}
+<section class="section section--tight combos-pdp" id="combos" data-lazy-section data-src="{% url 'offers:for_product' product.pk %}">
+  <div class="container">
+    {% translate "Better together" as t_title %}{% translate "Combo offers" as t_eyebrow %}{% translate "Pair this fragrance and save — the discount is applied automatically in your bag." as t_text %}{% url 'offers:list' as offers_url %}{% translate "All offers" as t_link %}
+    {% include "components/section_heading.html" with eyebrow=t_eyebrow title=t_title text=t_text link_url=offers_url link_label=t_link %}
+    <div data-lazy-body><div class="skeleton" style="height:260px;border-radius:20px"></div></div>
+  </div>
+</section>
+
+{# ---------------- Fragrance profile ---------------- #}
+{% include "catalog/partials/_scent_profile.html" %}
+
+{# ---------------- Reviews ---------------- #}
+<section class="section reviews" id="reviews">
+  <div class="container reviews__inner">
+    <aside class="reviews__summary">
+      <p class="eyebrow">{% translate "Reviews" %}</p>
+      <h2>{% translate "What our clients say" %}</h2>
+      <div class="reviews__score">
+        <span class="reviews__avg">{{ product.rating|floatformat:1 }}</span>
+        <div>{% rating_stars product.rating None "lg" %}<p class="muted">{% blocktranslate count n=product.review_count %}Based on {{ n }} review{% plural %}Based on {{ n }} reviews{% endblocktranslate %}</p></div>
+      </div>
+      <ul class="reviews__bars">
+        {% for star, count in rating_breakdown.items %}
+          <li><span>{{ star }} {% icon 'star' 12 'icon--fill' %}</span><span class="reviews__bar"><span style="width: {{ count|percent_of:product.review_count }}%"></span></span><span class="muted">{{ count }}</span></li>
+        {% endfor %}
+      </ul>
+      {% if can_review %}
+        <button class="btn btn--dark btn--block mt-3" type="button" data-toggle="#review-form" aria-expanded="false">{% icon 'edit' 16 %} {% if user_review %}{% translate "Edit your review" %}{% else %}{% translate "Write a review" %}{% endif %}</button>
+      {% elif user.is_authenticated %}
+        <p class="review-gate mt-3">{% icon 'shield' 16 %} <span>{{ review_gate_message }}</span></p>
+      {% else %}
+        <a class="btn btn--outline btn--block mt-3" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}%23reviews">{% translate "Sign in to write a review" %}</a>
+        <p class="review-gate review-gate--plain mt-2">{% icon 'shield' 14 %} <span>{% translate "Only verified buyers can review." %}</span></p>
+      {% endif %}
+      {% if review_gallery %}
+        <div class="review-gallery">
+          <p class="review-gallery__title">{% icon 'camera' 16 %} {% translate "Customer photos & videos" %}</p>
+          <ul class="review-gallery__grid">
+            {% for m in review_gallery %}
+              <li>{% include "reviews/partials/_media_thumb.html" with group="gallery" review=m.review %}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    </aside>
+
+    <div class="reviews__main">
+      {% if can_review %}{% include "reviews/partials/_review_form.html" %}{% endif %}
+
+      {% if reviews %}
+        <div class="reviews__toolbar">
+          <p class="muted">{% blocktranslate count n=product.review_count %}{{ n }} review{% plural %}{{ n }} reviews{% endblocktranslate %}</p>
+          {% if review_gallery %}<label class="chip chip--toggle"><input type="checkbox" data-review-media-filter> {% icon 'camera' 14 %} {% translate "With photos" %}</label>{% endif %}
+          <label class="reviews__sort"><span class="sr-only">{% translate "Sort reviews" %}</span>
+            <select class="input select input--sm" data-review-sort>
+              <option value="recent">{% translate "Most recent" %}</option>
+              <option value="top">{% translate "Highest rated" %}</option>
+              <option value="low">{% translate "Lowest rated" %}</option>
+            </select>
+          </label>
+        </div>
+        <div data-review-list data-src="{% url 'reviews:list' product.slug %}">
+          <ul class="review-list" data-review-items>{% include "reviews/partials/_review_item_list.html" %}</ul>
+          {% if reviews_has_more %}
+            <a class="btn btn--outline btn--block mt-3" href="{% url 'reviews:list' product.slug %}?page=2" data-review-more data-page="2">{% translate "Load more reviews" %}</a>
+          {% endif %}
+        </div>
+      {% else %}
+        {% translate "No reviews yet" as t_title %}{% translate "Wearing this one? Tell others how it unfolds on you." as t_text %}
+        {% include "components/empty_state.html" with icon="star" title=t_title text=t_text %}
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{# ---------------- Related (lazy-loaded via GET when scrolled into view) ---------------- #}
+<section class="section section--white" data-lazy-section data-src="{% url 'catalog:related' product.slug %}">
+  <div class="container">
+    {% translate "You may also love" as t_title %}{% translate "Similar scent profile" as t_eyebrow %}
+    {% include "components/section_heading.html" with eyebrow=t_eyebrow title=t_title %}
+    <div data-lazy-body>{% include "components/card_skeletons.html" %}</div>
+  </div>
+</section>
+
+<section class="section section--tight" data-recently-viewed data-exclude="{{ product.pk }}" hidden>
+  <div class="container">
+    {% translate "Recently viewed" as t_title %}{% translate "Your journey" as t_eyebrow %}
+    {% include "components/section_heading.html" with eyebrow=t_eyebrow title=t_title %}
+    <div data-recently-viewed-body></div>
+  </div>
+</section>
+
+{# ---------------- Sticky add-to-bag bar ---------------- #}
+{% with v=selected_variant %}
+<div class="sticky-buy" data-sticky-buy aria-hidden="true">
+  <div class="container sticky-buy__inner">
+    <div class="sticky-buy__thumb">{% include "components/product_media.html" with product=product %}</div>
+    <div class="sticky-buy__info">
+      <p class="sticky-buy__name">{{ product.name }}</p>
+      <p class="sticky-buy__meta"><span data-variant-label>{{ v.label }}</span> · <span data-price-display>{{ v.price|currency }}</span></p>
+    </div>
+    <button class="btn btn--gold sticky-buy__btn" type="button" data-sticky-add {% if not v.in_stock %}disabled{% endif %} tabindex="-1">{% icon 'bag' 18 %} <span class="hide-mobile">{% translate "Add to bag" %}</span><span class="hide-desktop">{% translate "Add" %}</span></button>
+  </div>
+</div>
+{% endwith %}
+{% include "reviews/partials/_lightbox.html" %}
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/pages/product.js' %}" defer></script>{% endblock %}

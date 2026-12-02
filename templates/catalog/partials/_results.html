@@ -1,0 +1,18 @@
+{% load i18n core_tags %}
+<div data-results-meta data-count="{{ page_obj.paginator.count }}" data-count-label="{% blocktranslate count n=page_obj.paginator.count %}{{ n }} fragrance{% plural %}{{ n }} fragrances{% endblocktranslate %}" data-active="{{ filter.active_count }}" hidden></div>
+{% if filter.chips %}
+  <div class="active-filters">
+    {% for chip in filter.chips %}
+      <a class="chip chip--remove" href="{{ chip.url }}" data-results-link>{{ chip.label }} {% icon 'close' 14 %}</a>
+    {% endfor %}
+    <a class="link-btn" href="?" data-results-link>{% translate "Clear all" %}</a>
+  </div>
+{% endif %}
+
+{% if products %}
+  {% include "components/card_grid.html" with products=products %}
+  {% include "components/pagination.html" %}
+{% else %}
+  {% translate "No fragrances match just yet" as t_title %}{% translate "Try removing a filter or two — or let our Scent Finder suggest something wonderful." as t_text %}{% translate "Take the Scent Finder" as t_action %}{% url 'catalog:scent_finder' as finder_url %}
+  {% include "components/empty_state.html" with icon="search" title=t_title text=t_text action_url=finder_url action_label=t_action %}
+{% endif %}

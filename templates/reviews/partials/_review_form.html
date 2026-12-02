@@ -1,0 +1,74 @@
+{% load i18n core_tags %}
+{# Verified-buyer review form: stars, text, photo/video dropzone. AJAX with upload progress; plain POST without JS. #}
+<form class="panel review-form" id="review-form" method="post" enctype="multipart/form-data"
+      action="{% url 'reviews:submit' product.slug %}" data-review-form novalidate hidden>
+  {% csrf_token %}
+  <div class="review-form__head">
+    <p class="review-form__title">{% if user_review %}{% translate "Edit your review" %}{% else %}{% translate "Share your experience" %}{% endif %}</p>
+    <span class="badge badge--success">{% icon 'check' 10 %} {% translate "Verified buyer" %}</span>
+  </div>
+  <fieldset class="rating-input field" data-field="rating">
+    <legend class="field__label">{% translate "Your rating" %}<span class="field__req" aria-hidden="true">*</span></legend>
+    <div class="rating-input__stars">
+      {% for radio in review_form.rating %}
+        {{ radio.tag }}<label for="{{ radio.id_for_label }}" title="{{ radio.choice_label }}"><svg class="icon" width="30" height="30" aria-hidden="true"><use href="#i-star"></use></svg><span class="sr-only">{{ radio.choice_label }} {% translate "stars" %}</span></label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  {{ review_form.title.as_field_group }}
+  <div data-char-count-wrap>
+    {{ review_form.body.as_field_group }}
+    <p class="char-count" data-char-count aria-live="polite"></p>
+  </div>
+
+  {% with kept=user_review.media.all %}
+  {% if kept %}
+    <fieldset class="field">
+      <legend class="field__label">{% translate "Your photos & videos" %}</legend>
+      <ul class="media-keep">
+        {% for m in kept %}
+          <li>
+            <label class="media-keep__item">
+              <input type="checkbox" name="remove_media" value="{{ m.pk }}" data-remove-media>
+              {% if m.is_video %}<video src="{{ m.file.url }}#t=0.5" preload="metadata" muted playsinline></video>{% else %}<img src="{{ m.thumb_url }}" alt="" width="84" height="84" loading="lazy">{% endif %}
+              <span class="media-keep__remove">{% icon 'trash' 14 %}<span class="sr-only">{% translate "Remove" %}</span></span>
+            </label>
+          </li>
+        {% endfor %}
+      </ul>
+      <p class="field__help">{% translate "Tap a file to mark it for removal." %}</p>
+    </fieldset>
+  {% endif %}
+  {% endwith %}
+
+  <div class="field dropzone" data-dropzone data-field="media"
+       data-max-files="5" data-max-videos="1" data-max-image="8388608" data-max-video="41943040"
+       data-existing="{{ user_review.media.all|length|default:0 }}">
+    <span class="field__label">{% translate "Photos & video" %} <small class="muted">({% translate "optional" %})</small></span>
+    <label class="dropzone__area" for="{{ review_form.media.auto_id }}">
+      {{ review_form.media }}
+      <span class="dropzone__icon">{% icon 'camera' 24 %}</span>
+      <span class="dropzone__text"><strong>{% translate "Add photos or a short video" %}</strong>
+        <span class="hide-mobile">{% translate "Drag & drop here, or click to browse" %}</span><span class="hide-desktop">{% translate "Tap to choose from your gallery or camera" %}</span></span>
+    </label>
+    <p class="field__help">{{ review_form.media.help_text }}</p>
+    <ul class="dropzone__previews" data-dropzone-previews aria-live="polite"></ul>
+  </div>
+
+  <div class="upload-progress" data-upload-progress hidden>
+    <span class="upload-progress__bar"><span></span></span>
+    <span class="upload-progress__label" data-upload-label>{% translate "Uploading…" %}</span>
+  </div>
+
+  <div class="review-form__actions">
+    <button class="btn btn--gold" type="submit" data-loading-on-submit>{% icon 'check' 16 %} {% if user_review %}{% translate "Update review" %}{% else %}{% translate "Publish review" %}{% endif %}</button>
+    {% if user_review %}
+      <button class="btn btn--ghost btn--sm review-form__delete" type="submit" form="review-delete-form">{% icon 'trash' 14 %} {% translate "Delete review" %}</button>
+    {% endif %}
+  </div>
+</form>
+{% if user_review %}
+  <form id="review-delete-form" method="post" action="{% url 'reviews:delete' product.slug %}" hidden
+        data-confirm="{% translate 'Delete your review? Photos and videos attached to it will be removed too.' %}"
+        data-confirm-title="{% translate 'Delete review' %}" data-confirm-ok="{% translate 'Delete' %}" data-confirm-danger>{% csrf_token %}</form>
+{% endif %}

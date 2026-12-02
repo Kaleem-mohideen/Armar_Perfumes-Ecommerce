@@ -1,0 +1,19 @@
+{% load i18n core_tags %}
+<div class="finder-match">
+  {% if family %}
+  <div class="finder-match__hero" style="--family: {{ family.palette.liquid }}; --family-glow: {{ family.palette.glow }}">
+    <p class="eyebrow">{% translate "Your olfactive signature" %}</p>
+    <h2 class="finder-match__title">{{ family.label }}</h2>
+    <p class="finder-match__mood">{{ family.mood }}</p>
+    <p class="lead">{{ family.description }}</p>
+    <div class="cluster mt-3" style="justify-content: center">
+      <a class="btn btn--dark" href="{% url 'catalog:product_list' %}?scent={{ family.value }}">{% blocktranslate with f=family.label %}Shop all {{ f }}{% endblocktranslate %}</a>
+      <button class="btn btn--outline" type="button" data-finder-restart>{% icon 'refresh' 16 %} {% translate "Retake the quiz" %}</button>
+    </div>
+  </div>
+  {% endif %}
+  {% if products %}
+    <p class="eyebrow mt-6">{% translate "Your perfect matches" %}</p>
+    {% include "components/card_grid.html" with products=products css="product-grid--4" %}
+  {% endif %}
+</div>

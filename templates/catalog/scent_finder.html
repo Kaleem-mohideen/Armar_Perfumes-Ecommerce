@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load i18n static core_tags %}
+{% block title %}{% translate "Scent Finder" %} | {{ STORE.NAME }}{% endblock %}
+{% block body_class %}page-finder{% endblock %}
+
+{% block content %}
+<section class="finder" data-finder style="--bg: url('{% static "img/hero/hero-showroom.jpg" %}')">
+  <canvas class="hero__particles" data-particles aria-hidden="true"></canvas>
+  <div class="container container--narrow finder__inner">
+    <div class="finder__intro" data-finder-intro>
+      <p class="eyebrow eyebrow--gold">{% translate "The Scent Finder" %}</p>
+      <h1 class="finder__title">{% translate "Let's find the fragrance" %} <em class="text-gradient">{% translate "made for you." %}</em></h1>
+      <p class="finder__text">{% translate "Four questions. Sixty seconds. A signature scent, matched by our perfumers' logic." %}</p>
+    </div>
+
+    <form class="finder__form" method="get" action="{% url 'catalog:scent_finder_results' %}" data-finder-form>
+      <div class="finder__progress" aria-hidden="true"><span data-finder-progress></span></div>
+      <p class="finder__step-count"><span data-finder-current>1</span> / {{ quiz|length }}</p>
+
+      {% for step in quiz %}
+        <fieldset class="finder__step {% if forloop.first %}is-active{% endif %}" data-finder-step="{{ forloop.counter0 }}">
+          <legend class="finder__question">{{ step.question }}</legend>
+          <div class="finder__options finder__options--{{ step.options|length }}">
+            {% for option in step.options %}
+              <label class="finder-option" style="--i: {{ forloop.counter0 }}">
+                <input type="radio" name="{{ step.key }}" value="{{ option.value }}" required>
+                <span class="finder-option__ui">
+                  <span class="finder-option__check">{% icon 'check' 14 %}</span>
+                  <span class="finder-option__label">{{ option.label }}</span>
+                  <span class="finder-option__hint">{{ option.hint }}</span>
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+      {% endfor %}
+
+      <div class="finder__nav">
+        <button class="btn btn--outline-light" type="button" data-finder-back disabled>{% icon 'arrow-left' 16 'flip-rtl' %} {% translate "Back" %}</button>
+        <button class="btn btn--gold" type="submit" data-finder-submit>{% translate "Reveal my scent" %} {% icon 'sparkle' 16 %}</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="section finder-results" data-finder-results {% if not products %}hidden{% endif %}>
+  <div class="container" data-finder-results-body>
+    {% if products %}{% include "catalog/partials/_finder_results.html" %}{% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/pages/home.js' %}" defer></script><script src="{% static 'js/pages/finder.js' %}" defer></script>{% endblock %}

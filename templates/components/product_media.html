@@ -1,0 +1,11 @@
+{# Product photo (with hover swap) or illustrated bottle. Args: product, eager, sizes #}
+{% with img=product.primary_image alt_img=product.secondary_image %}
+<div class="media-stage {% if not img %}media-stage--art{% endif %}" style="--glow: {{ product.palette.glow }}; --liquid: {{ product.palette.liquid }}">
+  {% if img %}
+    <img class="media-stage__img" src="{{ img.image.url }}" alt="{{ img.alt }}" {% if not eager %}loading="lazy"{% endif %} decoding="async">
+    {% if alt_img and hover %}<img class="media-stage__img media-stage__img--alt" src="{{ alt_img.image.url }}" alt="" loading="lazy" decoding="async">{% endif %}
+  {% else %}
+    {% include "components/bottle_art.html" with product=product monogram=product.name|slice:":1" %}
+  {% endif %}
+</div>
+{% endwith %}

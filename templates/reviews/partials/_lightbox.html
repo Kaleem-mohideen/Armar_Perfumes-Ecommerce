@@ -1,0 +1,11 @@
+{% load i18n core_tags %}
+<dialog class="overlay overlay--lightbox" id="media-lightbox" aria-label="{% translate 'Customer photos and videos' %}" data-overlay>
+  <div class="overlay__backdrop" data-overlay-close></div>
+  <div class="lightbox" data-lightbox-root>
+    <button class="icon-btn lightbox__close" type="button" data-overlay-close aria-label="{% translate 'Close' %}">{% icon 'close' 24 %}</button>
+    <button class="icon-btn lightbox__nav lightbox__nav--prev" type="button" data-lightbox-prev aria-label="{% translate 'Previous' %}">{% icon 'chevron-left' 26 'flip-rtl' %}</button>
+    <figure class="lightbox__stage" data-lightbox-stage></figure>
+    <button class="icon-btn lightbox__nav lightbox__nav--next" type="button" data-lightbox-next aria-label="{% translate 'Next' %}">{% icon 'chevron-right' 26 'flip-rtl' %}</button>
+    <p class="lightbox__caption"><span data-lightbox-caption></span> <span class="lightbox__count" data-lightbox-count></span></p>
+  </div>
+</dialog>

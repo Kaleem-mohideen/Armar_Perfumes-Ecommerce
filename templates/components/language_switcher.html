@@ -1,0 +1,14 @@
+{% load i18n core_tags %}
+{% get_current_language as LANG %}{% get_available_languages as LANGS %}{% get_language_info_list for LANGS as languages %}
+<form class="lang-switch lang-switch--{{ variant|default:'dark' }}" action="{% url 'set_language' %}" method="post" data-autosubmit>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <label class="lang-switch__label">{% icon 'globe' 16 %}<span class="sr-only">{% translate "Language" %}</span>
+    <select name="language" class="lang-switch__select" aria-label="{% translate 'Language' %}">
+      {% for language in languages %}
+        <option value="{{ language.code }}" {% if language.code == LANG %}selected{% endif %}>{{ language.name_local|capfirst }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <noscript><button class="btn btn--sm btn--outline" type="submit">{% translate "Go" %}</button></noscript>
+</form>

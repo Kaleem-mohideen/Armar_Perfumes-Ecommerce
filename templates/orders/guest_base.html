@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load i18n static core_tags %}
+{% block body_class %}page-order-guest{% endblock %}
+{% block content %}
+<section class="section section--tight">
+  <div class="container container--narrow guest-order">
+    {% block account_content %}{% endblock %}
+  </div>
+</section>
+{% endblock %}

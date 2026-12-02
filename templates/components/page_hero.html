@@ -1,0 +1,11 @@
+{% load i18n %}
+{# Page header banner. Args: title, eyebrow, text, crumbs, align ("center"), image (URL of a background photo) #}
+<section class="page-hero {% if align == 'center' %}page-hero--center{% endif %} {% if image %}page-hero--image{% endif %}" {% if image %}style="--bg: url('{{ image }}')"{% endif %}>
+  <div class="page-hero__glow" aria-hidden="true"></div>
+  <div class="container page-hero__inner">
+    {% if crumbs %}{% include "components/breadcrumbs.html" with crumbs=crumbs css="breadcrumbs--light" %}{% endif %}
+    {% if eyebrow %}<p class="eyebrow eyebrow--gold">{{ eyebrow }}</p>{% endif %}
+    <h1 class="page-hero__title">{{ title }}</h1>
+    {% if text %}<p class="page-hero__text">{{ text }}</p>{% endif %}
+  </div>
+</section>

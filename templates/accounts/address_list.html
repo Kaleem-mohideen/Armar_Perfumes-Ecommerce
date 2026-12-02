@@ -1,0 +1,30 @@
+{% extends "accounts/account_base.html" %}
+{% load i18n core_tags %}
+{% block title %}{% translate "Addresses" %} | {{ STORE.NAME }}{% endblock %}
+{% block account_content %}
+<div class="account-head">
+  <h1 class="account-title">{% translate "Address book" %}</h1>
+  <a class="btn btn--dark btn--sm" href="{% url 'accounts:address_create' %}">{% icon 'plus' 14 %} {% translate "Add address" %}</a>
+</div>
+{% if addresses %}
+  <div class="address-grid">
+    {% for a in addresses %}
+      <div class="address-card {% if a.is_default %}is-default{% endif %}">
+        <p class="address-card__type">{% icon 'pin' 14 %} {{ a.get_address_type_display }} {% if a.is_default %}<span class="badge badge--gold">{% translate "Default" %}</span>{% endif %}</p>
+        <p><strong>{{ a.full_name }}</strong></p>
+        <p class="muted">{% for l in a.lines %}{{ l }}<br>{% endfor %}{{ a.phone_number }}</p>
+        <div class="address-card__actions">
+          <a class="link-btn" href="{% url 'accounts:address_update' a.pk %}">{% translate "Edit" %}</a>
+          {% if not a.is_default %}
+            <form method="post" action="{% url 'accounts:address_set_default' a.pk %}">{% csrf_token %}<button class="link-btn" type="submit">{% translate "Make default" %}</button></form>
+          {% endif %}
+          <form method="post" action="{% url 'accounts:address_delete' a.pk %}" data-confirm="{% translate 'This address will be removed from your address book.' %}" data-confirm-title="{% translate 'Remove address?' %}" data-confirm-ok="{% translate 'Remove' %}" data-confirm-danger>{% csrf_token %}<button class="link-btn" type="submit">{% translate "Remove" %}</button></form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  {% translate "No saved addresses" as t_title %}{% translate "Save an address for a faster checkout next time." as t_text %}{% translate "Add an address" as t_action %}{% url 'accounts:address_create' as add_url %}
+  {% include "components/empty_state.html" with icon="pin" title=t_title text=t_text action_url=add_url action_label=t_action %}
+{% endif %}
+{% endblock %}

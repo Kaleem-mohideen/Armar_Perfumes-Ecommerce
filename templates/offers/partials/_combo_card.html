@@ -1,0 +1,42 @@
+{% load i18n core_tags %}
+{# One combo offer. Args: combo, highlight (product id to mark as "this fragrance") #}
+<article class="combo-card" id="combo-{{ combo.slug }}">
+  <div class="combo-card__visual">
+    {% for item in combo.item_list %}
+      <a class="combo-card__item {% if item.variant.product_id == highlight %}is-current{% endif %}" href="{{ item.variant.product.get_absolute_url }}" aria-label="{{ item.variant.product.name }}">
+        {% include "components/product_media.html" with product=item.variant.product %}
+        {% if item.variant.product_id == highlight %}<span class="combo-card__this">{% translate "This fragrance" %}</span>{% endif %}
+      </a>
+      {% if not forloop.last %}<span class="combo-card__plus" aria-hidden="true">+</span>{% endif %}
+    {% endfor %}
+    <span class="combo-card__badge">{% blocktranslate with p=combo.savings_percent %}Save {{ p }}%{% endblocktranslate %}</span>
+  </div>
+  <div class="combo-card__body">
+    <p class="eyebrow">{% icon 'gift' 14 %} {% translate "Combo offer" %}</p>
+    <h3 class="combo-card__title">{{ combo.name }}</h3>
+    {% if combo.tagline %}<p class="combo-card__tagline">{{ combo.tagline }}</p>{% endif %}
+    <ul class="combo-card__items">
+      {% for item in combo.item_list %}
+        <li>
+          {% include "components/key_notes.html" with product=item.variant.product %}
+          <a class="combo-card__name" href="{{ item.variant.product.get_absolute_url }}">{% if item.quantity > 1 %}{{ item.quantity }} × {% endif %}{{ item.variant.product.name }}</a>
+          <span class="combo-card__size">{{ item.variant.label }}</span>
+          <span class="combo-card__each">{{ item.variant.price|currency }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+    <div class="combo-card__foot">
+      <p class="combo-card__price">
+        <s>{{ combo.regular_price|currency }}</s>
+        <strong>{{ combo.price|currency }}</strong>
+        <span class="combo-card__save">{% blocktranslate with amount=combo.savings|currency %}You save {{ amount }}{% endblocktranslate %}</span>
+      </p>
+      <form method="post" action="{% url 'offers:add' combo.slug %}" data-cart-form>
+        {% csrf_token %}
+        <button class="btn btn--gold btn--block" type="submit" {% if not combo.is_available %}disabled{% endif %}>
+          {% icon 'bag' 16 %} {% if combo.is_available %}{% translate "Add combo to bag" %}{% else %}{% translate "Currently unavailable" %}{% endif %}
+        </button>
+      </form>
+    </div>
+  </div>
+</article>

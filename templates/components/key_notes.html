@@ -1,0 +1,7 @@
+{# Overlapping note icons + names, for cards. Args: product #}
+{% with notes=product.key_notes %}{% if notes %}
+<div class="key-notes">
+  <span class="key-notes__stack" aria-hidden="true">{% for note in notes %}{% include "components/note_bubble.html" with note=note size="xs" %}{% endfor %}</span>
+  <span class="key-notes__names">{% for note in notes %}{{ note.name }}{% if not forloop.last %} · {% endif %}{% endfor %}</span>
+</div>
+{% endif %}{% endwith %}

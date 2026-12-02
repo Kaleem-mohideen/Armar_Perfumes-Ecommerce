@@ -1,0 +1,19 @@
+{% load static %}
+<div class="af-icon-picker">
+  {% for group, options, index in widget.optgroups %}{% for option in options %}
+    <label class="af-icon-picker__opt" title="{{ option.label }}">
+      <input type="radio" name="{{ option.name }}" value="{{ option.value|stringformat:'s' }}"{% include "django/forms/widgets/attrs.html" with widget=option %}>
+      <span class="af-icon-picker__img">{% if option.value %}<img src="{% static 'img/notes/' %}{{ option.value }}.svg" alt="">{% else %}<b>—</b>{% endif %}</span>
+      <small>{{ option.label }}</small>
+    </label>
+  {% endfor %}{% endfor %}
+</div>
+<style>
+.af-icon-picker{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;max-width:820px}
+.af-icon-picker .af-icon-picker__opt{float:none!important;width:auto!important;min-width:0!important;margin:0!important;box-sizing:border-box;font-weight:400!important;color:inherit!important;display:grid;justify-items:center;gap:2px;padding:6px 4px;border:1px solid var(--border-color,#ddd);border-radius:10px;cursor:pointer;text-align:center}
+.af-icon-picker__opt input{position:absolute;opacity:0;pointer-events:none}
+.af-icon-picker__img{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#faf7f1}
+.af-icon-picker__img img{width:34px;height:34px}
+.af-icon-picker__opt small{font-size:10px;line-height:1.2;opacity:.8}
+.af-icon-picker__opt:has(input:checked){border-color:#9B7A43;box-shadow:0 0 0 2px #CBA769;background:rgba(203,167,105,.12)}
+</style>

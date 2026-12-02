@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n static core_tags %}
+{% block body_class %}page-auth{% endblock %}
+{% block content %}
+<section class="auth" style="--auth-bg: url('{% static "img/hero/hero-oud-mobile.jpg" %}')">
+  <div class="auth__visual" aria-hidden="true">
+    <blockquote class="auth__quote">
+      <p>“{% translate "A fragrance is the most intense form of memory." %}”</p>
+      <cite>— Jean-Paul Guerlain</cite>
+    </blockquote>
+  </div>
+  <div class="auth__panel">
+    <div class="auth__box">
+      {% block auth_tabs %}
+      <div class="auth__tabs" role="tablist">
+        <a class="auth__tab {% active_link 'accounts:login' %}" href="{% url 'accounts:login' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">{% translate "Sign in" %}</a>
+        <a class="auth__tab {% active_link 'accounts:signup' %}" href="{% url 'accounts:signup' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">{% translate "Create account" %}</a>
+      </div>
+      {% endblock %}
+      {% block auth_content %}{% endblock %}
+    </div>
+  </div>
+</section>
+{% endblock %}

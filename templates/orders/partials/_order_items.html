@@ -1,0 +1,19 @@
+{% load i18n core_tags %}
+<ul class="mini-lines">
+  {% for item in order.items.all %}
+    <li class="mini-line">
+      <span class="mini-line__media">{% if item.product %}{% include "components/product_media.html" with product=item.product %}{% endif %}<span class="mini-line__qty">{{ item.quantity }}</span></span>
+      <span class="mini-line__info">
+        {% if item.product %}<a class="mini-line__name" href="{{ item.product.get_absolute_url }}">{{ item.product_name }}</a>{% else %}<span class="mini-line__name">{{ item.product_name }}</span>{% endif %}
+        <span class="mini-line__meta">{{ item.variant_label }} · {{ item.unit_price|currency }}</span>
+      </span>
+      <span class="mini-line__price">{{ item.line_total|currency }}</span>
+    </li>
+  {% endfor %}
+</ul>
+<div class="summary-rows mt-3">
+  <div class="summary-row"><span>{% translate "Subtotal" %}</span><span>{{ order.subtotal|currency }}</span></div>
+  <div class="summary-row"><span>{% translate "Shipping" %}</span><span>{% if order.shipping_cost %}{{ order.shipping_cost|currency }}{% else %}{% translate "Free" %}{% endif %}</span></div>
+  {% if order.discount %}<div class="summary-row summary-row--savings"><span>{% translate "Combo savings" %}{% if order.discount_note %}<small class="summary-row__note">{{ order.discount_note }}</small>{% endif %}</span><span>−{{ order.discount|currency }}</span></div>{% endif %}
+  <div class="summary-row summary-row--total"><span>{% translate "Total" %}</span><span>{{ order.total|currency }}</span></div>
+</div>

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n static core_tags %}
+{% block title %}{% translate "Combo offers" %} | {{ STORE.NAME }}{% endblock %}
+{% block content %}
+{% translate "Better together" as t_title %}{% translate "Combo offers" as t_eyebrow %}{% translate "Curated pairings that layer beautifully — and cost less together. Savings apply automatically in your bag." as t_text %}
+{% static "img/editorial/discovery.jpg" as banner %}
+{% include "components/page_hero.html" with title=t_title eyebrow=t_eyebrow text=t_text image=banner %}
+<section class="section section--tight">
+  <div class="container">
+    <div class="offer-perks">
+      <span>{% icon 'gift' 18 %} {% translate "Bundle savings applied automatically" %}</span>
+      <span>{% icon 'truck' 18 %} {% blocktranslate with amount=STORE.FREE_SHIPPING_THRESHOLD|currency %}Free shipping over {{ amount }}{% endblocktranslate %}</span>
+      <span>{% icon 'sparkle' 18 %} {% translate "Perfect for layering & gifting" %}</span>
+    </div>
+    {% if combos %}
+      {% include "offers/partials/_combo_list.html" %}
+    {% else %}
+      {% translate "New combos are on their way" as t_title %}{% translate "Explore the collection while our perfumers curate the next pairings." as t_text %}{% translate "Shop fragrances" as t_action %}{% url 'catalog:product_list' as shop_url %}
+      {% include "components/empty_state.html" with icon="gift" title=t_title text=t_text action_url=shop_url action_label=t_action %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% load i18n core_tags %}
+{% for review in reviews %}
+  <li class="review">
+    <div class="review__head">
+      <span class="avatar">{{ review.user.initials }}</span>
+      <div>
+        <p class="review__author">{{ review.author_name }} {% if review.is_verified_purchase %}<span class="badge badge--success">{% icon 'check' 10 %} {% translate "Verified" %}</span>{% endif %}</p>
+        <p class="review__date">{{ review.created_at|date:"j M Y" }}</p>
+      </div>
+      {% rating_stars review.rating %}
+    </div>
+    {% if review.title %}<h3 class="review__title">{{ review.title }}</h3>{% endif %}
+    <p class="review__body">{{ review.body|linebreaksbr }}</p>
+    {% with items=review.media.all %}{% if items %}
+      <ul class="review__media">
+        {% for m in items %}<li>{% include "reviews/partials/_media_thumb.html" with group=review.pk %}</li>{% endfor %}
+      </ul>
+    {% endif %}{% endwith %}
+  </li>
+{% empty %}
+  {% if with_media %}<li class="muted review-list__empty">{% translate "No photo reviews yet." %}</li>{% endif %}
+{% endfor %}

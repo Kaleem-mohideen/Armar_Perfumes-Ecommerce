@@ -1,0 +1,22 @@
+{% load i18n core_tags %}{% autoescape off %}{% blocktranslate with name=order.full_name %}Dear {{ name }},{% endblocktranslate %}
+
+{% blocktranslate with number=order.number %}Thank you for your order {{ number }}. We're preparing it with care.{% endblocktranslate %}
+
+{% for item in order.items.all %}- {{ item.quantity }} × {{ item.product_name }} ({{ item.variant_label }}) — {{ item.line_total|currency }}
+{% endfor %}
+{% translate "Subtotal" %}: {{ order.subtotal|currency }}
+{% if order.discount %}{% translate "Combo savings" %} ({{ order.discount_note }}): -{{ order.discount|currency }}
+{% endif %}{% translate "Shipping" %}: {{ order.shipping_cost|currency }}
+{% translate "Total" %}: {{ order.total|currency }}
+{% translate "Payment" %}: {{ order.get_payment_method_display }}
+
+{% translate "Delivering to" %}:
+{{ order.full_name }}
+{% for line in order.address_lines %}{{ line }}
+{% endfor %}
+{% if access_link and not order.user_id %}{% translate "View your order on any device (private link — please don't share it)" %}:
+{{ access_link }}
+
+{% endif %}{% translate "Track your order any time" %}: {{ request.scheme }}://{{ request.get_host }}{% url 'orders:track' %}?number={{ order.number }}&email={{ order.email|urlencode }}
+
+— {{ STORE.NAME }}{% endautoescape %}

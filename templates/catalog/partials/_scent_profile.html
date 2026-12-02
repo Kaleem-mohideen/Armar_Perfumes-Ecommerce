@@ -1,0 +1,116 @@
+{% load i18n static core_tags %}
+{# The visual "scent story": pyramid with illustrated notes, main accords, scent journey and character. #}
+{% with tiers=product.pyramid accords=product.accords %}
+{% if tiers %}
+<section class="section scent-story" id="notes" aria-labelledby="scent-story-title">
+  <div class="container">
+    <div class="section-heading section-heading--center">
+      <div>
+        <p class="eyebrow">{% translate "The scent story" %}</p>
+        <h2 class="section-heading__title" id="scent-story-title">{% blocktranslate with name=product.name %}How {{ name }} unfolds{% endblocktranslate %}</h2>
+        <p class="section-heading__text">{% translate "Every attar opens, blooms and settles. Tap any note to discover how it smells." %}</p>
+      </div>
+    </div>
+
+    <div class="scent-story__grid">
+      {# ------------------------------------------------ pyramid #}
+      <div class="pyramid-v2">
+        {% for tier in tiers %}
+          <div class="tier tier--{{ tier.key }} reveal" style="--i: {{ forloop.counter0 }}">
+            <div class="tier__band" aria-hidden="true"><span>{{ forloop.counter }}</span></div>
+            <div class="tier__body">
+              <div class="tier__head">
+                <p class="tier__label">{{ tier.label }}</p>
+                <p class="tier__timing">{% icon 'clock' 13 %} {{ tier.timing }}</p>
+              </div>
+              <p class="tier__text">{{ tier.text }}</p>
+              <ul class="tier__notes">
+                {% for pn in tier.notes %}
+                  <li>
+                    <button class="note-card" type="button" data-note aria-expanded="false" style="--tint: {{ pn.note.tint }}">
+                      <span class="note-card__icon">{% include "components/note_bubble.html" with note=pn.note size="lg" %}</span>
+                      <span class="note-card__name">{{ pn.note.name }}</span>
+                      <span class="note-card__family">{{ pn.note.family.name }}</span>
+                      <span class="note-card__strength" role="img" aria-label="{% blocktranslate with n=pn.intensity %}Strength {{ n }} of 5{% endblocktranslate %}">
+                        {% for i in pn.intensity_range %}<i class="{% if i <= pn.intensity %}is-on{% endif %}"></i>{% endfor %}
+                      </span>
+                      <span class="note-card__tip" role="tooltip">
+                        {% with photo=pn.note.photo_url %}{% if photo %}<img class="note-card__tip-photo" src="{{ photo }}" alt="" loading="lazy">{% endif %}{% endwith %}
+                        <strong>{{ pn.note.name }}</strong>
+                        {{ pn.note.description|default:pn.note.family.description }}
+                      </span>
+                    </button>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      {# ------------------------------------------------ side panels #}
+      <aside class="scent-side">
+        {% if accords %}
+        <div class="scent-card reveal">
+          <p class="scent-card__title">{% icon 'sparkle' 16 %} {% translate "Main accords" %}</p>
+          <div class="accords">
+            {% for accord in accords %}
+              <div class="accord" style="--tint: {{ accord.family.color }}; --w: {{ accord.percent }}%; --i: {{ forloop.counter0 }}" title="{{ accord.family.description }}">
+                {% include "components/note_bubble.html" with note=accord.family size="sm" %}
+                <span class="accord__name">{{ accord.family.name }}</span>
+                <span class="accord__bar"><span></span></span>
+              </div>
+            {% endfor %}
+          </div>
+          <div class="accord-strip" aria-hidden="true">{% for accord in accords %}<span style="flex: {{ accord.percent }}; background: {{ accord.family.color }}"></span>{% endfor %}</div>
+        </div>
+        {% endif %}
+
+        {% with tl=product.scent_timeline %}{% if tl.curves %}
+        <div class="scent-card reveal" style="--i: 1">
+          <p class="scent-card__title">{% icon 'clock' 16 %} {% translate "Scent journey" %} <small>{% blocktranslate with h=tl.hours %}up to {{ h }} hours{% endblocktranslate %}</small></p>
+          <svg class="journey" viewBox="0 -8 300 132" role="img" aria-label="{% translate 'How top, heart and base notes appear over time' %}">
+            {% for c in tl.curves %}<path class="journey__curve journey__curve--{{ c.key }}" d="{{ c.path }}"/>{% endfor %}
+            <line x1="0" y1="100" x2="300" y2="100" class="journey__axis"/>
+            {% for m in tl.marks %}<text x="{{ m.x }}" y="118" class="journey__mark" text-anchor="{% if forloop.first %}start{% elif forloop.last %}end{% else %}middle{% endif %}">{{ m.label }}</text>{% endfor %}
+          </svg>
+          <div class="journey__legend">
+            {% for c in tl.curves %}<span class="journey__key journey__key--{{ c.key }}">{{ c.label }}</span>{% endfor %}
+          </div>
+        </div>
+        {% endif %}{% endwith %}
+
+        <div class="scent-card reveal" style="--i: 2">
+          <p class="scent-card__title">{% icon 'wind' 16 %} {% translate "Character" %}</p>
+          {% if product.longevity %}
+            <div class="meter meter--light">
+              <div class="meter__head"><span>{% translate "Longevity" %}</span><span class="meter__value">{{ product.get_longevity_display }}</span></div>
+              <div class="meter__bar">{% for i in "1234" %}<span class="{% if forloop.counter <= product.longevity_level %}is-on{% endif %}" style="--i: {{ forloop.counter0 }}"></span>{% endfor %}</div>
+            </div>
+          {% endif %}
+          {% if product.projection %}
+            <div class="meter meter--light">
+              <div class="meter__head"><span>{% translate "Projection" %}</span><span class="meter__value">{{ product.get_projection_display }}</span></div>
+              <div class="meter__bar">{% for i in "1234" %}<span class="{% if forloop.counter <= product.projection_level %}is-on{% endif %}" style="--i: {{ forloop.counter0 }}"></span>{% endfor %}</div>
+            </div>
+          {% endif %}
+          <div class="wear-grid">
+            {% with seasons=product.season_items %}{% if seasons %}
+              <div class="wear-group"><p class="wear-group__label">{% translate "Best seasons" %}</p>
+                <div class="wear-items">{% for s in seasons %}<span class="wear-item"><img src="{{ s.icon }}" alt="" loading="lazy">{{ s.label }}</span>{% endfor %}</div></div>
+            {% endif %}{% endwith %}
+            {% with occasions=product.occasion_items %}{% if occasions %}
+              <div class="wear-group"><p class="wear-group__label">{% translate "Perfect for" %}</p>
+                <div class="wear-items">{% for o in occasions %}<span class="wear-item"><img src="{{ o.icon }}" alt="" loading="lazy">{{ o.label }}</span>{% endfor %}</div></div>
+            {% endif %}{% endwith %}
+            <div class="wear-group"><p class="wear-group__label">{% translate "Wearer" %}</p>
+              <div class="wear-items"><span class="wear-item wear-item--text">{% icon 'person' 16 %} {{ product.get_gender_display }}</span>
+              <span class="wear-item wear-item--text">{% icon 'drop' 16 %} {{ product.get_concentration_display }}</span></div></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endwith %}

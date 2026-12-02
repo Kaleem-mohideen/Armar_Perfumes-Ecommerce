@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load i18n static core_tags %}
+{% block title %}{% if category %}{{ category.name }}{% elif filter.query %}{% blocktranslate with q=filter.query %}Search: {{ q }}{% endblocktranslate %}{% else %}{% translate "Shop all fragrances" %}{% endif %} | {{ STORE.NAME }}{% endblock %}
+{% block body_class %}page-shop{% endblock %}
+
+{% block content %}
+{% translate "Shop" as t_shop %}{% url 'catalog:product_list' as shop_url %}
+{% if category %}
+  {% include "components/page_hero.html" with title=category.name eyebrow=category.tagline text=category.description crumbs=crumbs_category image=banner_image %}
+{% elif filter.query %}
+  {% translate "Search results" as t_eyebrow %}
+  {% include "components/page_hero.html" with title=filter.query eyebrow=t_eyebrow image=banner_image %}
+{% else %}
+  {% translate "The collection" as t_eyebrow %}{% translate "All fragrances" as t_title %}
+  {% translate "Pure attars and concentrated perfume oils — filter by mood, family or occasion to find the one that feels like you." as t_text %}
+  {% include "components/page_hero.html" with title=t_title eyebrow=t_eyebrow text=t_text image=banner_image %}
+{% endif %}
+
+{# Category quick links #}
+<div class="category-strip">
+  <div class="container">
+    <nav class="category-strip__list" aria-label="{% translate 'Collections' %}">
+      <a class="category-strip__link {% if not category %}is-active{% endif %}" href="{% url 'catalog:product_list' %}">{% translate "All" %}</a>
+      {% for c in categories %}
+        <a class="category-strip__link {% if category and c.pk == category.pk %}is-active{% endif %}" href="{{ c.get_absolute_url }}">{{ c.name }} <sup>{{ c.product_count }}</sup></a>
+      {% endfor %}
+    </nav>
+  </div>
+</div>
+
+<section class="section section--tight">
+  <div class="container shop-layout" data-shop>
+    {% include "catalog/partials/_filters.html" %}
+
+    <div class="shop-main">
+      <div class="shop-toolbar">
+        <button class="btn btn--white btn--sm shop-toolbar__filter" type="button" data-filters-open aria-controls="shop-filters">
+          {% icon 'sliders' 16 %} {% translate "Filter" %}
+          <span class="shop-toolbar__badge" data-filter-count {% if not filter.active_count %}hidden{% endif %}>{{ filter.active_count }}</span>
+        </button>
+        <p class="shop-toolbar__count" data-result-count>
+          {% blocktranslate count n=page_obj.paginator.count %}{{ n }} fragrance{% plural %}{{ n }} fragrances{% endblocktranslate %}
+        </p>
+        <label class="shop-toolbar__sort">
+          <span class="sr-only">{% translate "Sort by" %}</span>
+          <span class="shop-toolbar__sort-label hide-mobile">{% translate "Sort" %}</span>
+          <select class="input select input--sm" name="sort" form="shop-filter-form" data-filter-input>
+            {% for value, label in filter.sort_options %}
+              <option value="{{ value }}" {% if value == filter.sort %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+
+      <div class="shop-results" data-results aria-live="polite">
+        {% include "catalog/partials/_results.html" %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/pages/shop.js' %}" defer></script>{% endblock %}

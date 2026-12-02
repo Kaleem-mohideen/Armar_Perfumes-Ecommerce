@@ -1,0 +1,4 @@
+{# Ingredient photo (or illustration) in a tinted circle. Args: note (Note or NoteFamily), size ("xs"|"sm"|"md"|"lg") #}
+{% with photo=note.photo_url %}
+<span class="note-bubble note-bubble--{{ size|default:'md' }}{% if photo %} note-bubble--photo{% endif %}" style="--tint: {{ note.tint }}" title="{{ note.name }}">{% if photo %}<img src="{{ photo }}" alt="" loading="lazy" decoding="async">{% else %}<img src="{{ note.icon_url }}" alt="" loading="lazy" decoding="async">{% endif %}</span>
+{% endwith %}

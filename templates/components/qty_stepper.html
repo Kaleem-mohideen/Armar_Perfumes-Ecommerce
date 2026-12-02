@@ -1,0 +1,7 @@
+{% load i18n core_tags %}
+{# Args: value, max, name (default "quantity"), size ("sm") #}
+<div class="qty {% if size %}qty--{{ size }}{% endif %}" data-qty>
+  <button class="qty__btn" type="button" data-qty-step="-1" aria-label="{% translate 'Decrease quantity' %}">{% icon 'minus' 16 %}</button>
+  <input class="qty__input" type="number" name="{{ name|default:'quantity' }}" value="{{ value|default:1 }}" min="{{ min|default:1 }}" max="{{ max|default:10 }}" inputmode="numeric" aria-label="{% translate 'Quantity' %}">
+  <button class="qty__btn" type="button" data-qty-step="1" aria-label="{% translate 'Increase quantity' %}">{% icon 'plus' 16 %}</button>
+</div>

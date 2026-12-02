@@ -1,0 +1,29 @@
+{% load i18n core_tags %}
+<div class="qv">
+  <div class="qv__media">
+    {% include "components/product_media.html" with product=product eager=True %}
+  </div>
+  <div class="qv__info">
+    <p class="eyebrow">{{ product.category.name }} · {{ product.get_concentration_display }}</p>
+    <h2 class="qv__title">{{ product.name }}</h2>
+    {% if product.review_count %}{% rating_stars product.avg_rating product.review_count "md" True %}{% endif %}
+    {% if product.short_description %}<p class="qv__lead">{{ product.short_description }}</p>{% endif %}
+    {% with tiers=product.pyramid %}{% if tiers %}
+      <div class="qv-notes">
+        {% for tier in tiers %}
+          <div class="qv-notes__row">
+            <span class="qv-notes__label">{{ tier.label }}</span>
+            <span class="qv-notes__items">{% for pn in tier.notes %}<span class="note-tag">{% include "components/note_bubble.html" with note=pn.note size="xs" %} {{ pn.note.name }}</span>{% endfor %}</span>
+          </div>
+        {% endfor %}
+        {% with accords=product.accords %}{% if accords %}
+          <div class="accord-strip accord-strip--labelled" title="{% translate 'Main accords' %}">
+            {% for a in accords %}<span style="flex: {{ a.percent }}; background: {{ a.family.color }}"><em>{{ a.family.name }}</em></span>{% endfor %}
+          </div>
+        {% endif %}{% endwith %}
+      </div>
+    {% endif %}{% endwith %}
+    {% include "catalog/partials/_buy_box.html" with compact=True %}
+    <a class="link-arrow mt-3" href="{{ product.get_absolute_url }}">{% translate "View full details" %} {% icon 'arrow-right' 16 'flip-rtl' %}</a>
+  </div>
+</div>

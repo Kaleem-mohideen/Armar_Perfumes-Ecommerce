@@ -1,0 +1,10 @@
+{% extends "accounts/account_base.html" %}
+{% load i18n core_tags %}
+{% block title %}{% translate "Notifications" %} | {{ STORE.NAME }}{% endblock %}
+{% block account_content %}
+<div class="account-head">
+  <h1 class="account-title">{% translate "Notifications" %}</h1>
+  {% if items %}<form method="post" action="{% url 'notifications:read_all' %}" data-mark-read>{% csrf_token %}<button class="btn btn--outline btn--sm" type="submit">{% icon 'check' 14 %} {% translate "Mark all as read" %}</button></form>{% endif %}
+</div>
+<div class="panel">{% include "notifications/partials/_panel.html" %}</div>
+{% endblock %}

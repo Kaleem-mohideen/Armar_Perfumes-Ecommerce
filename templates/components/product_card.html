@@ -1,0 +1,59 @@
+{% load i18n core_tags %}{% unique_id "qa" as form_id %}
+{# Reusable product card. Args: product (from Product.objects.for_listing()), eager (bool) #}
+<article class="pcard" data-product-card data-product-id="{{ product.pk }}">
+  <div class="pcard__media">
+    <a class="pcard__media-link" href="{{ product.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+      {% include "components/product_media.html" with product=product hover=True %}
+    </a>
+    <div class="pcard__badges">
+      {% if not product.in_stock %}<span class="badge badge--muted">{% translate "Sold out" %}</span>
+      {% elif product.has_sale %}<span class="badge badge--sale">−{{ product.best_discount_percent }}%</span>{% endif %}
+      {% if product.is_new %}<span class="badge badge--light">{% translate "New" %}</span>
+      {% elif product.is_bestseller %}<span class="badge badge--gold">{% translate "Bestseller" %}</span>{% endif %}
+    </div>
+    {% include "components/wishlist_button.html" with product=product css="pcard__wish" %}
+    <div class="pcard__actions">
+      <button class="pcard__action" type="button" data-quick-view="{% url 'catalog:quick_view' product.slug %}" aria-label="{% blocktranslate with name=product.name %}Quick view {{ name }}{% endblocktranslate %}">
+        {% icon 'eye' 18 %}<span>{% translate "Quick view" %}</span>
+      </button>
+      {% with variant=product.default_variant %}{% if variant and variant.in_stock %}
+        <form method="post" action="{% url 'cart:add' %}" id="{{ form_id }}" data-cart-form>
+          {% csrf_token %}
+          {% if product.active_variants|length < 2 %}<input type="hidden" name="variant_id" value="{{ variant.pk }}">{% endif %}
+          <input type="hidden" name="quantity" value="1">
+          <button class="pcard__action pcard__action--primary" type="submit" data-card-add>
+            {% icon 'bag' 18 %}<span>{% translate "Add" %} · <span data-card-add-label>{{ variant.label }}</span></span>
+          </button>
+        </form>
+      {% endif %}{% endwith %}
+    </div>
+  </div>
+  <div class="pcard__body">
+    <p class="pcard__eyebrow">{{ product.get_concentration_display }}{% if product.scent_profile %} · {{ product.get_scent_profile_display }}{% endif %}</p>
+    <h3 class="pcard__title"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+    {% include "components/key_notes.html" %}
+    {% if product.shared_names %}<p class="pcard__shared">{% icon 'sparkle' 12 %} {% translate "Shares" %} {{ product.shared_names|join:", " }}</p>{% endif %}
+    {% with variants=product.active_variants default=product.default_variant %}{% if variants|length > 1 and default.in_stock %}
+      <div class="size-pills" role="radiogroup" aria-label="{% translate 'Choose a size' %}">
+        {% for v in variants %}
+          <label class="size-pill {% if not v.in_stock %}is-soldout{% endif %}">
+            <input type="radio" name="variant_id" value="{{ v.pk }}" form="{{ form_id }}" data-size-option
+                   data-price="{{ v.price|currency }}" data-compare="{% if v.is_on_sale %}{{ v.compare_at_price|currency }}{% endif %}" data-label="{{ v.label }}"
+                   {% if v.pk == default.pk %}checked{% endif %} {% if not v.in_stock %}disabled{% endif %}>
+            <span>{{ v.label }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    {% endif %}{% endwith %}
+    <div class="pcard__footer">
+      {% with default=product.default_variant %}
+      <p class="price">
+        {% if product.has_multiple_prices and not default.in_stock %}<span class="price__from">{% translate "from" %}</span>{% endif %}
+        <span class="price__now" data-card-price>{% if default.in_stock %}{{ default.price|currency }}{% else %}{{ product.price_from|currency }}{% endif %}</span>
+        <span class="price__was" data-card-compare {% if not default.is_on_sale %}hidden{% endif %}>{% if default.is_on_sale %}{{ default.compare_at_price|currency }}{% endif %}</span>
+      </p>
+      {% endwith %}
+      {% if product.review_count %}{% rating_stars product.avg_rating product.review_count %}{% endif %}
+    </div>
+  </div>
+</article>

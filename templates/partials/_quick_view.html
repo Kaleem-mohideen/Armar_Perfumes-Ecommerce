@@ -1,0 +1,10 @@
+{% load i18n core_tags %}
+<dialog class="overlay overlay--modal" id="quick-view" aria-label="{% translate 'Quick view' %}" data-overlay>
+  <div class="overlay__backdrop" data-overlay-close></div>
+  <div class="overlay__panel modal modal--wide">
+    <button class="icon-btn modal__close" type="button" data-overlay-close aria-label="{% translate 'Close' %}">{% icon 'close' 22 %}</button>
+    <div class="modal__body" data-quick-view-body>
+      <div class="skeleton-qv" aria-hidden="true"><div class="skeleton skeleton--media"></div><div><div class="skeleton skeleton--line"></div><div class="skeleton skeleton--line w-60"></div><div class="skeleton skeleton--block"></div></div></div>
+    </div>
+  </div>
+</dialog>

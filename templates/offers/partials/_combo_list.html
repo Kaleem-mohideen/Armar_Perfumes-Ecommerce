@@ -1,0 +1,6 @@
+{# Grid of combo cards (AJAX partial on product pages). Args: combos, highlight #}
+{% if combos %}
+<div class="combo-grid">
+  {% for combo in combos %}{% include "offers/partials/_combo_card.html" %}{% endfor %}
+</div>
+{% endif %}

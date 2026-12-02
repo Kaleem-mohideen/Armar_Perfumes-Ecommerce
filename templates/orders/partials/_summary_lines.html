@@ -1,0 +1,17 @@
+{% load i18n core_tags %}
+<ul class="mini-lines">
+  {% for line in cart.lines %}
+    <li class="mini-line">
+      <span class="mini-line__media">{% include "components/product_media.html" with product=line.product %}<span class="mini-line__qty">{{ line.quantity }}</span></span>
+      <span class="mini-line__info"><span class="mini-line__name">{{ line.product.name }}</span><span class="mini-line__meta">{{ line.variant.label }}</span></span>
+      <span class="mini-line__price">{{ line.line_total|currency }}</span>
+    </li>
+  {% endfor %}
+</ul>
+<div class="summary-rows mt-3">
+  <div class="summary-row"><span>{% translate "Subtotal" %}</span><span>{{ cart.subtotal|currency }}</span></div>
+  {% if cart.savings %}<div class="summary-row summary-row--savings"><span>{% translate "You save" %}</span><span>−{{ cart.savings|currency }}</span></div>{% endif %}
+  {% if cart.discount %}<div class="summary-row summary-row--savings"><span>{% icon 'gift' 14 %} {% translate "Combo savings" %}<small class="summary-row__note">{{ cart.combos.label }}</small></span><span>−{{ cart.discount|currency }}</span></div>{% endif %}
+  <div class="summary-row"><span>{% translate "Shipping" %}</span><span>{% if cart.shipping %}{{ cart.shipping|currency }}{% else %}{% translate "Free" %}{% endif %}</span></div>
+  <div class="summary-row summary-row--total"><span>{% translate "Total" %}</span><span>{{ cart.total|currency }}</span></div>
+</div>

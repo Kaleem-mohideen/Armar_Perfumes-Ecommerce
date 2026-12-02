@@ -1,0 +1,20 @@
+{% extends "accounts/auth_base.html" %}
+{% load i18n core_tags %}
+{% block title %}{% translate "Sign in" %} | {{ STORE.NAME }}{% endblock %}
+{% block auth_content %}
+<h1 class="auth__title">{% translate "Welcome back" %}</h1>
+<p class="auth__text">{% translate "Sign in to track orders, save favourites and check out faster." %}</p>
+<form method="post" class="auth__form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert--error" role="alert">{% icon 'alert' 18 %}<div>{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div></div>{% endif %}
+  {{ form.username.as_field_group }}
+  {{ form.password.as_field_group }}
+  <div class="auth__row">
+    {{ form.remember_me.as_field_group }}
+    <a class="link" href="{% url 'accounts:password_reset' %}">{% translate "Forgot password?" %}</a>
+  </div>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn btn--dark btn--block btn--lg" type="submit" data-loading-on-submit>{% translate "Sign in" %} {% icon 'arrow-right' 16 'flip-rtl' %}</button>
+</form>
+<p class="auth__alt">{% translate "New here?" %} <a class="link" href="{% url 'accounts:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% translate "Create an account" %}</a> — {% translate "it takes 30 seconds." %}</p>
+{% endblock %}

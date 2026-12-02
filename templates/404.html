@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n static core_tags %}
+{% block title %}{% translate "Page not found" %} | {{ STORE.NAME }}{% endblock %}
+{% block content %}
+<section class="error-page" style="--bg: url('{% static "img/hero/hero-showroom.jpg" %}')">
+  <div class="container text-center">
+    <p class="error-page__code">404</p>
+    <h1>{% translate "This scent has drifted away" %}</h1>
+    <p class="lead lead--light mt-2" style="margin-inline:auto">{% translate "The page you're looking for doesn't exist or has moved. Let's guide you back." %}</p>
+    <div class="cluster mt-4" style="justify-content:center">
+      <a class="btn btn--gold" href="{% url 'core:home' %}">{% translate "Return home" %}</a>
+      <a class="btn btn--outline-light" href="{% url 'catalog:product_list' %}">{% translate "Shop fragrances" %}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

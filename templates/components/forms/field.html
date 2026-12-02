@@ -1,0 +1,27 @@
+{% load core_tags %}
+{# Rendered by {{ field.as_field_group }} — one design-system field #}
+{% with wt=field.widget_type %}
+<div class="field field--{{ wt }}{% if field.errors %} has-error{% endif %}{% if field.field.required %} is-required{% endif %}">
+  {% if wt == "checkbox" %}
+    <label class="check" for="{{ field.auto_id }}">
+      {{ field }}
+      <span class="check__box" aria-hidden="true">{% icon 'check' 14 %}</span>
+      <span class="check__label">{{ field.label }}</span>
+    </label>
+  {% elif wt == "radioselect" or wt == "checkboxselectmultiple" %}
+    <fieldset class="choice-group">
+      <legend class="field__label">{{ field.label }}</legend>
+      <div class="choice-group__options">
+        {% for option in field %}
+          <label class="choice" for="{{ option.id_for_label }}">{{ option.tag }}<span class="choice__ui" aria-hidden="true"></span><span class="choice__label">{{ option.choice_label }}</span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+  {% else %}
+    {% if field.label %}<label class="field__label" for="{{ field.auto_id }}">{{ field.label }}{% if field.field.required %}<span class="field__req" aria-hidden="true">*</span>{% endif %}</label>{% endif %}
+    <div class="field__control">{{ field }}</div>
+  {% endif %}
+  {% if field.help_text and not field.errors %}<p class="field__help" id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</p>{% endif %}
+  {% for error in field.errors %}<p class="field__error" role="alert">{% icon 'alert' 14 %} {{ error }}</p>{% endfor %}
+</div>
+{% endwith %}

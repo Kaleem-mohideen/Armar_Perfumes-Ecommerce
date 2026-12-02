@@ -1,0 +1,10 @@
+{% load i18n core_tags %}
+<div class="announcement" role="region" aria-label="{% translate 'Store announcements' %}">
+  <div class="container announcement__inner">
+    <div class="announcement__track" data-rotator>
+      <p class="announcement__item is-active">{% icon 'truck' 14 %}{% blocktranslate with amount=STORE.FREE_SHIPPING_THRESHOLD|currency %}Complimentary shipping on orders over {{ amount }}{% endblocktranslate %}</p>
+      <p class="announcement__item">{% icon 'leaf' 14 %}{% translate "100% pure, alcohol-free attars — hand-blended in small batches" %}</p>
+      <p class="announcement__item">{% icon 'gift' 14 %}{% translate "Luxury gift wrapping, complimentary on every order" %}</p>
+    </div>
+  </div>
+</div>

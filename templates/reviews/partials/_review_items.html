@@ -1,0 +1,5 @@
+{% load i18n %}
+{# AJAX response for GET /reviews/<slug>/?sort=…&page=… #}
+<div data-review-page data-has-next="{% if page_obj.has_next %}1{% else %}0{% endif %}" data-next-page="{% if page_obj.has_next %}{{ page_obj.next_page_number }}{% endif %}">
+  {% include "reviews/partials/_review_item_list.html" %}
+</div>

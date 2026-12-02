@@ -1,0 +1,10 @@
+{% load i18n core_tags %}
+{# Rendered by {{ form }} through core.forms.LuxeFormRenderer #}
+{% if errors %}
+  <div class="alert alert--error" role="alert">
+    {% icon 'alert' 18 %}
+    <div>{% if form.non_field_errors %}{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}{% else %}<p>{% translate "Please correct the highlighted fields below." %}</p>{% endif %}</div>
+  </div>
+{% endif %}
+{% for field, errors in fields %}{{ field.as_field_group }}{% endfor %}
+{% for field in hidden_fields %}{{ field }}{% endfor %}

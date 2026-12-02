@@ -1,0 +1,7 @@
+{% load i18n core_tags %}
+<div class="order-meta">
+  <div><p class="order-meta__label">{% icon 'pin' 14 %} {% translate "Delivering to" %}</p><p><strong>{{ order.full_name }}</strong><br>{% for l in order.address_lines %}{{ l }}<br>{% endfor %}{{ order.phone_number }}</p></div>
+  <div><p class="order-meta__label">{% icon 'cash' 14 %} {% translate "Payment" %}</p><p>{{ order.get_payment_method_display }}<br><span class="muted">{{ order.get_payment_status_display }}</span></p></div>
+  {% if order.is_gift %}<div><p class="order-meta__label">{% icon 'gift' 14 %} {% translate "Gift message" %}</p><p class="italic">“{{ order.gift_message|default:"—" }}”</p></div>{% endif %}
+  {% if order.tracking_number %}<div><p class="order-meta__label">{% icon 'truck' 14 %} {% translate "Courier tracking" %}</p><p>{{ order.tracking_number }}</p></div>{% endif %}
+</div>

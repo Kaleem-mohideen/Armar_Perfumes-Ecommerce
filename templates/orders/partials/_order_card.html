@@ -1,0 +1,11 @@
+{% load i18n core_tags %}
+<li class="order-card">
+  <a class="order-card__link" href="{{ order.get_absolute_url }}">
+    <div class="order-card__head">
+      <div><p class="order-card__num">{{ order.number }}</p><p class="muted">{{ order.created_at|date:"j M Y" }}</p></div>
+      <span class="status-pill status-pill--{{ order.status }}">{{ order.get_status_display }}</span>
+    </div>
+    <p class="order-card__items">{% for item in order.items.all|slice:":3" %}{{ item.product_name }} ({{ item.variant_label }}){% if not forloop.last %}, {% endif %}{% endfor %}{% if order.items.all|length > 3 %} +{{ order.items.all|length|add:"-3" }}{% endif %}</p>
+    <div class="order-card__foot"><strong>{{ order.total|currency }}</strong><span class="link-arrow">{% translate "Details" %} {% icon 'arrow-right' 14 'flip-rtl' %}</span></div>
+  </a>
+</li>

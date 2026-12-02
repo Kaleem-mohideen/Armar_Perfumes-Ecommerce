@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load i18n static core_tags %}
+{% block body_class %}page-account{% endblock %}
+{% block content %}
+<section class="account-hero" style="--bg: url('{% static "img/hero/hero-showroom.jpg" %}')">
+  <div class="container account-hero__inner">
+    <span class="avatar avatar--lg">{{ user.initials }}</span>
+    <div>
+      <p class="eyebrow eyebrow--gold">{% translate "My account" %}</p>
+      <p class="account-hero__name">{% blocktranslate with name=user.display_name %}Hello, {{ name }}{% endblocktranslate %}</p>
+    </div>
+  </div>
+</section>
+<section class="section section--tight">
+  <div class="container account">
+    <nav class="account-nav" aria-label="{% translate 'Account navigation' %}">
+      <a class="account-nav__link {% active_link 'accounts:dashboard' %}" href="{% url 'accounts:dashboard' %}">{% icon 'grid' 18 %} {% translate "Overview" %}</a>
+      <a class="account-nav__link {% active_link 'orders:history' 'orders:detail' %}" href="{% url 'orders:history' %}">{% icon 'package' 18 %} {% translate "Orders" %}</a>
+      <a class="account-nav__link" href="{% url 'wishlist:detail' %}">{% icon 'heart' 18 %} {% translate "Wishlist" %}</a>
+      <a class="account-nav__link {% active_link 'accounts:address_list' 'accounts:address_create' 'accounts:address_update' %}" href="{% url 'accounts:address_list' %}">{% icon 'pin' 18 %} {% translate "Addresses" %}</a>
+      <a class="account-nav__link {% active_link 'notifications:list' %}" href="{% url 'notifications:list' %}">{% icon 'bell' 18 %} {% translate "Notifications" %}{% if unread_notifications %} <span class="count-badge count-badge--inline count-badge--rose">{{ unread_notifications }}</span>{% endif %}</a>
+      <a class="account-nav__link {% active_link 'accounts:profile' %}" href="{% url 'accounts:profile' %}">{% icon 'user' 18 %} {% translate "Profile" %}</a>
+      <a class="account-nav__link {% active_link 'accounts:password_change' %}" href="{% url 'accounts:password_change' %}">{% icon 'lock' 18 %} {% translate "Password" %}</a>
+      <form method="post" action="{% url 'accounts:logout' %}" class="account-nav__logout">
+        {% csrf_token %}
+        <button class="account-nav__link" type="submit">{% icon 'logout' 18 %} {% translate "Sign out" %}</button>
+      </form>
+    </nav>
+    <div class="account__content">
+      {% if not user.email_verified %}
+        <div class="verify-banner" role="status">
+          <span class="verify-banner__icon">{% icon 'mail' 20 %}</span>
+          <div class="verify-banner__text">
+            <strong>{% translate "Confirm your email address" %}</strong>
+            <span>{% blocktranslate with email=user.email %}We sent a link to {{ email }}. Confirming it links any orders you placed as a guest.{% endblocktranslate %}</span>
+          </div>
+          <form method="post" action="{% url 'accounts:resend_verification' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn--outline btn--sm" type="submit" data-loading-on-submit>{% translate "Resend link" %}</button></form>
+        </div>
+      {% endif %}
+      {% block account_content %}{% endblock %}
+    </div>
+  </div>
+</section>
+{% endblock %}

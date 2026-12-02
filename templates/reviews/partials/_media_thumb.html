@@ -1,0 +1,13 @@
+{% load i18n core_tags %}
+{# One customer photo/video thumbnail that opens the lightbox. Needs: m (ReviewMedia), group, review #}
+<button class="media-thumb{% if m.is_video %} media-thumb--video{% endif %}" type="button"
+        data-lightbox="{{ group }}" data-src="{{ m.file.url }}" data-kind="{{ m.kind }}"
+        data-caption="{{ review.author_name }} · {{ review.rating }}★"
+        aria-label="{% if m.is_video %}{% translate 'Play customer video' %}{% else %}{% translate 'View customer photo' %}{% endif %}">
+  {% if m.is_video %}
+    <video src="{{ m.file.url }}#t=0.5" preload="metadata" muted playsinline tabindex="-1" aria-hidden="true"></video>
+    <span class="media-thumb__play">{% icon 'play' 14 %}</span>
+  {% else %}
+    <img src="{{ m.thumb_url }}" alt="" loading="lazy" decoding="async" width="96" height="96">
+  {% endif %}
+</button>

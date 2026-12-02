@@ -1,0 +1,41 @@
+{% load i18n core_tags %}
+{# Wishlist inside the site menu. Adding to bag keeps the menu open (data-cart-stay). #}
+{% if products %}
+  <ul class="menu-wish" data-menu-wish-list>
+    {% for product in products %}
+      {% with v=product.default_variant %}
+      <li class="menu-wish__item" data-menu-wish-item style="--i: {{ forloop.counter }}">
+        <a class="menu-wish__thumb" href="{{ product.get_absolute_url }}" tabindex="-1" aria-hidden="true">{% include "components/product_media.html" with product=product %}</a>
+        <div class="menu-wish__body">
+          <a class="menu-wish__name" href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+          <span class="menu-wish__meta">{% if v %}{{ v.label }} · {{ v.price|currency }}{% endif %}</span>
+          <div class="menu-wish__actions">
+            {% if v and v.in_stock %}
+              <form method="post" action="{% url 'cart:add' %}" data-cart-form data-cart-stay>
+                {% csrf_token %}
+                <input type="hidden" name="variant_id" value="{{ v.pk }}"><input type="hidden" name="quantity" value="1">
+                <button class="btn btn--gold btn--xs" type="submit">{% icon 'bag' 14 %} {% translate "Add to bag" %}</button>
+              </form>
+            {% else %}
+              <span class="menu-wish__soldout">{% translate "Sold out" %}</span>
+            {% endif %}
+            <form method="post" action="{% url 'wishlist:toggle' product.pk %}" data-wishlist-form data-product-id="{{ product.pk }}">
+              {% csrf_token %}
+              <button class="menu-wish__remove" type="submit" aria-label="{% blocktranslate with name=product.name %}Remove {{ name }} from wishlist{% endblocktranslate %}">{% icon 'trash' 15 %}</button>
+            </form>
+          </div>
+        </div>
+      </li>
+      {% endwith %}
+    {% endfor %}
+  </ul>
+  <p class="menu-wish__empty" data-menu-wish-empty hidden>{% translate "Your wishlist is empty." %}</p>
+  <a class="btn btn--outline-light btn--block mt-3" href="{% url 'wishlist:detail' %}">{% icon 'heart' 16 %} {% translate "Open full wishlist" %}</a>
+{% else %}
+  <div class="menu-wish__none">
+    <span class="menu-wish__none-icon">{% icon 'heart' 26 %}</span>
+    <p class="sidebar__title">{% translate "Nothing saved yet" %}</p>
+    <p class="muted">{% translate "Tap the heart on any fragrance to keep it here for later." %}</p>
+    <a class="btn btn--gold btn--block mt-3" href="{% url 'catalog:product_list' %}?bestseller=1">{% translate "Explore bestsellers" %}</a>
+  </div>
+{% endif %}

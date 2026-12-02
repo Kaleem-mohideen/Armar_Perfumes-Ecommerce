@@ -1,0 +1,17 @@
+{% load i18n core_tags %}
+{% if page_obj.has_other_pages %}
+<nav class="pagination" aria-label="{% translate 'Pagination' %}">
+  {% if page_obj.has_previous %}
+    <a class="pagination__btn" href="{% query_transform page=page_obj.previous_page_number %}" rel="prev" aria-label="{% translate 'Previous page' %}">{% icon 'chevron-left' 18 'flip-rtl' %}</a>
+  {% else %}<span class="pagination__btn is-disabled" aria-hidden="true">{% icon 'chevron-left' 18 'flip-rtl' %}</span>{% endif %}
+  {% for num in page_obj.paginator.page_range %}
+    {% if num == page_obj.number %}<span class="pagination__num is-current" aria-current="page">{{ num }}</span>
+    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' or num == 1 or num == page_obj.paginator.num_pages %}
+      <a class="pagination__num" href="{% query_transform page=num %}">{{ num }}</a>
+    {% elif num == page_obj.number|add:'-3' or num == page_obj.number|add:'3' %}<span class="pagination__gap">…</span>{% endif %}
+  {% endfor %}
+  {% if page_obj.has_next %}
+    <a class="pagination__btn" href="{% query_transform page=page_obj.next_page_number %}" rel="next" aria-label="{% translate 'Next page' %}">{% icon 'chevron-right' 18 'flip-rtl' %}</a>
+  {% else %}<span class="pagination__btn is-disabled" aria-hidden="true">{% icon 'chevron-right' 18 'flip-rtl' %}</span>{% endif %}
+</nav>
+{% endif %}

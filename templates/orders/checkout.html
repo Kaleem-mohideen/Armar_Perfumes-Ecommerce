@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load i18n core_tags %}
+{% block title %}{% translate "Secure checkout" %} | {{ STORE.NAME }}{% endblock %}
+{% block body_class %}page-checkout{% endblock %}
+
+{% block content %}
+<section class="section section--tight">
+  <div class="container">
+    <div class="page-title">
+      <h1>{% translate "Checkout" %}</h1>
+      {% include "orders/partials/_checkout_steps.html" with step=2 %}
+    </div>
+
+    {# Mobile: collapsible order summary #}
+    <details class="checkout-summary-toggle hide-desktop">
+      <summary><span>{% icon 'bag' 18 %} {% translate "Show order summary" %}</span><strong>{{ cart.total|currency }}</strong></summary>
+      <div class="panel">{% include "orders/partials/_summary_lines.html" %}</div>
+    </details>
+
+    <form class="checkout" method="post" novalidate data-checkout>
+      {% csrf_token %}
+      <div class="checkout__main">
+        {% if form.non_field_errors or form.errors %}
+          <div class="alert alert--error" role="alert">{% icon 'alert' 18 %}<div>{% for e in form.non_field_errors %}<p>{{ e }}</p>{% empty %}<p>{% translate "Please check the highlighted fields." %}</p>{% endfor %}</div></div>
+        {% endif %}
+
+        <div class="panel checkout__section">
+          <h2 class="panel__title"><span><span class="checkout__num">1</span> {% translate "Contact" %}</span>
+            {% if not user.is_authenticated %}<small>{% translate "Have an account?" %} <a class="link" href="{% url 'accounts:login' %}?next={{ request.path }}">{% translate "Sign in" %}</a></small>{% endif %}
+          </h2>
+          <div class="form-grid form-grid--2">
+            {{ form.email.as_field_group }}
+            {{ form.phone_number.as_field_group }}
+          </div>
+          {% if form.create_account %}
+            <div class="create-account">
+              {{ form.create_account.as_field_group }}
+              <div class="create-account__fields" data-create-account-fields {% if not form.create_account.value %}hidden{% endif %}>
+                {{ form.password.as_field_group }}
+                <p class="create-account__perks">{% icon 'check' 14 %} {% translate "Track orders" %} {% icon 'check' 14 %} {% translate "Saved addresses" %} {% icon 'check' 14 %} {% translate "Wishlist on every device" %}</p>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="panel checkout__section">
+          <h2 class="panel__title"><span><span class="checkout__num">2</span> {% translate "Delivery address" %}</span></h2>
+          {% if saved_addresses %}
+            <div class="saved-addresses" role="radiogroup" aria-label="{% translate 'Saved addresses' %}">
+              {% for a in saved_addresses %}
+                <button class="saved-address {% if a.is_default %}is-selected{% endif %}" type="button" data-fill-address
+                        data-full_name="{{ a.full_name }}" data-phone_number="{{ a.phone_number }}" data-line1="{{ a.line1 }}" data-line2="{{ a.line2 }}"
+                        data-city="{{ a.city }}" data-state="{{ a.state }}" data-postal_code="{{ a.postal_code }}" data-country="{{ a.country }}">
+                  <span class="saved-address__type">{% icon 'pin' 14 %} {{ a.get_address_type_display }}{% if a.is_default %} · {% translate "Default" %}{% endif %}</span>
+                  <strong>{{ a.full_name }}</strong>
+                  <span>{{ a.line1 }}, {{ a.city }} {{ a.postal_code }}</span>
+                </button>
+              {% endfor %}
+            </div>
+          {% endif %}
+          <div class="form-grid form-grid--2">
+            <div class="span-2">{{ form.full_name.as_field_group }}</div>
+            <div class="span-2">{{ form.line1.as_field_group }}</div>
+            <div class="span-2">{{ form.line2.as_field_group }}</div>
+            {{ form.postal_code.as_field_group }}
+            {{ form.state.as_field_group }}
+            <div class="span-2">{{ form.city.as_field_group }}</div>
+            <p class="span-2 checkout__country">{% icon 'truck' 14 %} {% translate "Delivering across India" %}</p>
+            {% if form.save_address %}<div class="span-2">{{ form.save_address.as_field_group }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="panel checkout__section">
+          <h2 class="panel__title"><span><span class="checkout__num">3</span> {% translate "Gifting & notes" %}</span></h2>
+          {{ form.is_gift.as_field_group }}
+          <div class="gift-message" data-gift-message {% if not form.is_gift.value %}hidden{% endif %}>{{ form.gift_message.as_field_group }}</div>
+          {{ form.notes.as_field_group }}
+        </div>
+
+        <div class="panel checkout__section">
+          <h2 class="panel__title"><span><span class="checkout__num">4</span> {% translate "Payment" %}</span></h2>
+          <div class="pay-options">
+            <label class="pay-option">
+              <input type="radio" name="payment_method" value="cod" checked>
+              <span class="pay-option__ui">
+                <span class="pay-option__icon">{% icon 'cash' 22 %}</span>
+                <span><strong>{% translate "Cash on delivery" %}</strong><small>{% translate "Pay in cash or UPI when your order arrives." %}</small></span>
+              </span>
+            </label>
+            <label class="pay-option is-disabled">
+              <input type="radio" name="payment_method" value="online" disabled>
+              <span class="pay-option__ui">
+                <span class="pay-option__icon">{% icon 'card' 22 %}</span>
+                <span><strong>{% translate "Cards, UPI & net banking" %}</strong><small>{% translate "Coming soon" %}</small></span>
+              </span>
+            </label>
+          </div>
+          {% for e in form.payment_method.errors %}<p class="field__error">{{ e }}</p>{% endfor %}
+        </div>
+      </div>
+
+      <aside class="checkout__aside">
+        <div class="panel checkout__summary">
+          <h2 class="panel__title">{% translate "Your order" %} <a class="link-btn" href="{% url 'cart:detail' %}">{% translate "Edit" %}</a></h2>
+          <div class="hide-mobile">{% include "orders/partials/_summary_lines.html" %}</div>
+          <button class="btn btn--gold btn--block btn--lg mt-3" type="submit" data-loading-on-submit>{% icon 'lock' 16 %} {% translate "Place order" %} · {{ cart.total|currency }}</button>
+          <p class="checkout__legal">{% translate "By placing your order you agree to our terms of sale. Your details are encrypted and never shared." %}</p>
+          <div class="trust-mini">
+            <span>{% icon 'shield' 16 %} {% translate "256-bit SSL secure checkout" %}</span>
+            <span>{% icon 'gift' 16 %} {% translate "Complimentary gift wrapping" %}</span>
+          </div>
+        </div>
+      </aside>
+    </form>
+  </div>
+</section>
+{% endblock %}

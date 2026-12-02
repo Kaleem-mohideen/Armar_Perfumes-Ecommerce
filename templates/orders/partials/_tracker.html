@@ -1,0 +1,9 @@
+{% load core_tags %}
+<ol class="tracker" style="--steps: {{ order.tracking_timeline|length }}">
+  {% for step in order.tracking_timeline %}
+    <li class="tracker__step tracker__step--{{ step.state }}">
+      <span class="tracker__dot">{% if step.state == "done" %}{% icon 'check' 14 %}{% elif step.state == "cancelled" %}{% icon 'close' 14 %}{% endif %}</span>
+      <span>{{ step.label }}</span>
+    </li>
+  {% endfor %}
+</ol>

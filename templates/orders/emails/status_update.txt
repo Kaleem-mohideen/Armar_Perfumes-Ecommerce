@@ -1,0 +1,10 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=order.first_name %}Dear {{ name }},{% endblocktranslate %}
+
+{% blocktranslate with number=order.number status=status_label %}Your order {{ number }} is now: {{ status }}.{% endblocktranslate %}
+{% if message %}{{ message }}
+{% endif %}{% if order.tracking_number %}
+{% translate "Courier tracking number" %}: {{ order.tracking_number }}
+{% endif %}
+{% translate "View your order" %}: {{ link }}
+
+— {{ STORE.NAME }}{% endautoescape %}

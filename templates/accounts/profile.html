@@ -1,0 +1,18 @@
+{% extends "accounts/account_base.html" %}
+{% load i18n core_tags %}
+{% block title %}{% translate "Profile" %} | {{ STORE.NAME }}{% endblock %}
+{% block account_content %}
+<div class="account-head"><h1 class="account-title">{% translate "Profile details" %}</h1></div>
+<form class="panel" method="post" novalidate>
+  {% csrf_token %}
+  <div class="form-grid form-grid--2">
+    {{ form.first_name.as_field_group }}
+    {{ form.last_name.as_field_group }}
+    {{ form.email.as_field_group }}
+    {{ form.phone_number.as_field_group }}
+    {{ form.date_of_birth.as_field_group }}
+    <div class="span-2">{{ form.accepts_marketing.as_field_group }}</div>
+  </div>
+  <button class="btn btn--dark mt-4" type="submit" data-loading-on-submit>{% translate "Save changes" %}</button>
+</form>
+{% endblock %}

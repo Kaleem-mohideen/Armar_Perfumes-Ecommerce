@@ -1,0 +1,23 @@
+{% extends "accounts/auth_base.html" %}
+{% load i18n core_tags %}
+{% block title %}{% translate "Create account" %} | {{ STORE.NAME }}{% endblock %}
+{% block auth_content %}
+<h1 class="auth__title">{% translate "Join the house" %}</h1>
+<p class="auth__text">{% translate "Faster checkout, order tracking, a wishlist that follows you — and first access to rare releases." %}</p>
+<form method="post" class="auth__form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert--error" role="alert">{% icon 'alert' 18 %}<div>{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div></div>{% endif %}
+  <div class="form-grid form-grid--2">
+    {{ form.first_name.as_field_group }}
+    {{ form.last_name.as_field_group }}
+  </div>
+  {{ form.email.as_field_group }}
+  {{ form.phone_number.as_field_group }}
+  {{ form.password1.as_field_group }}
+  {{ form.password2.as_field_group }}
+  {{ form.accepts_marketing.as_field_group }}
+  <input type="hidden" name="next" value="{{ request.GET.next }}">
+  <button class="btn btn--gold btn--block btn--lg mt-3" type="submit" data-loading-on-submit>{% translate "Create my account" %}</button>
+</form>
+<p class="auth__alt">{% translate "Already a member?" %} <a class="link" href="{% url 'accounts:login' %}">{% translate "Sign in" %}</a></p>
+{% endblock %}

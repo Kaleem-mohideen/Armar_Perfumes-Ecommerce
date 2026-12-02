@@ -1,0 +1,12 @@
+{% load i18n core_tags %}
+{# Horizontal scroll-snap carousel of product cards. Args: products, id #}
+<div class="carousel" data-carousel>
+  <div class="carousel__track" data-carousel-track tabindex="0" aria-label="{% translate 'Products' %}">
+    {% for product in products %}<div class="carousel__slide">{% include "components/product_card.html" %}</div>{% endfor %}
+  </div>
+  <div class="carousel__controls">
+    <div class="carousel__progress"><span data-carousel-progress></span></div>
+    <button class="carousel__btn" type="button" data-carousel-prev aria-label="{% translate 'Previous' %}">{% icon 'arrow-left' 18 'flip-rtl' %}</button>
+    <button class="carousel__btn" type="button" data-carousel-next aria-label="{% translate 'Next' %}">{% icon 'arrow-right' 18 'flip-rtl' %}</button>
+  </div>
+</div>

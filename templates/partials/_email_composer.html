@@ -1,0 +1,21 @@
+{% load i18n core_tags %}
+{# Opened for every mailto: link on desktop — works even without a desktop mail app. #}
+<dialog class="overlay overlay--modal" id="email-composer" aria-label="{% translate 'Send an email' %}" data-overlay>
+  <div class="overlay__backdrop" data-overlay-close></div>
+  <div class="overlay__panel modal modal--compact">
+    <button class="icon-btn modal__close" type="button" data-overlay-close aria-label="{% translate 'Close' %}">{% icon 'close' 20 %}</button>
+    <div class="modal__body email-composer">
+      <span class="email-composer__icon">{% icon 'mail' 26 %}</span>
+      <h2 class="email-composer__title">{% translate "Send an email" %}</h2>
+      <p class="email-composer__to" data-email-to></p>
+      <div class="email-composer__options">
+        <a class="email-option" data-email-app href="#">{% icon 'mail' 20 %}<span><strong>{% translate "Mail app" %}</strong><small>{% translate "Your default email program" %}</small></span></a>
+        <a class="email-option" data-email-web="gmail" href="#" target="_blank" rel="noopener"><b class="email-option__logo email-option__logo--gmail">G</b><span><strong>Gmail</strong><small>{% translate "Opens a new message in your browser" %}</small></span></a>
+        <a class="email-option" data-email-web="outlook" href="#" target="_blank" rel="noopener"><b class="email-option__logo email-option__logo--outlook">O</b><span><strong>Outlook</strong><small>Outlook.com / Hotmail</small></span></a>
+        <a class="email-option" data-email-web="yahoo" href="#" target="_blank" rel="noopener"><b class="email-option__logo email-option__logo--yahoo">Y!</b><span><strong>Yahoo Mail</strong><small>{% translate "Opens a new message in your browser" %}</small></span></a>
+        <button class="email-option" type="button" data-email-copy>{% icon 'copy' 20 %}<span><strong>{% translate "Copy email address" %}</strong><small>{% translate "Paste it into any email app" %}</small></span></button>
+      </div>
+      <a class="link-arrow mt-3" href="{% url 'core:contact' %}#contact-form" data-email-form>{% translate "Or use our contact form" %} {% icon 'arrow-right' 14 'flip-rtl' %}</a>
+    </div>
+  </div>
+</dialog>

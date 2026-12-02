@@ -1,0 +1,6 @@
+{% load i18n core_tags %}
+<ol class="steps" aria-label="{% translate 'Checkout progress' %}">
+  <li class="steps__item {% if step >= 1 %}is-done{% endif %} {% if step == 1 %}is-current{% endif %}"><span class="steps__dot">{% if step > 1 %}{% icon 'check' 12 %}{% else %}1{% endif %}</span>{% translate "Bag" %}</li>
+  <li class="steps__item {% if step >= 2 %}is-done{% endif %} {% if step == 2 %}is-current{% endif %}"><span class="steps__dot">{% if step > 2 %}{% icon 'check' 12 %}{% else %}2{% endif %}</span>{% translate "Details" %}</li>
+  <li class="steps__item {% if step >= 3 %}is-done{% endif %} {% if step == 3 %}is-current{% endif %}"><span class="steps__dot">{% if step > 3 %}{% icon 'check' 12 %}{% else %}3{% endif %}</span>{% translate "Confirmed" %}</li>
+</ol>

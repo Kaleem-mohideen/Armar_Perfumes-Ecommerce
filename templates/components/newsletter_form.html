@@ -1,0 +1,13 @@
+{% load i18n core_tags %}
+<form class="newsletter {% if variant %}newsletter--{{ variant }}{% endif %}" action="{% url 'core:newsletter_subscribe' %}" method="post" data-newsletter>
+  {% csrf_token %}
+  <input type="hidden" name="source" value="{{ source|default:'site' }}">
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <label class="sr-only" for="nl-{{ source }}">{% translate "Email address" %}</label>
+  <div class="newsletter__field">
+    {% icon 'mail' 18 'newsletter__icon' %}
+    <input id="nl-{{ source }}" class="newsletter__input" type="email" name="email" required autocomplete="email" placeholder="{% translate 'Your email address' %}">
+    <button class="btn btn--gold" type="submit">{% translate "Subscribe" %}</button>
+  </div>
+  <p class="newsletter__note">{% translate "No spam — just beautiful things. Unsubscribe anytime." %}</p>
+</form>

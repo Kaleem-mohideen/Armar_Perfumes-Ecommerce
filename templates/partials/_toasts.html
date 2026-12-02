@@ -1,0 +1,16 @@
+{% load i18n %}
+<div class="toasts" data-toasts aria-live="polite" aria-atomic="false"></div>
+{% if messages %}
+  <ul class="sr-only" data-django-messages>
+    {% for message in messages %}<li data-level="{{ message.tags|default:'info' }}">{{ message }}</li>{% endfor %}
+  </ul>
+{% endif %}
+<template id="toast-template">
+  <div class="toast" role="status">
+    <span class="toast__icon"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-info"></use></svg></span>
+    <div class="toast__content"><p class="toast__title" hidden></p><p class="toast__msg"></p></div>
+    <span class="toast__count" hidden></span>
+    <button class="toast__close" type="button" aria-label="{% translate 'Dismiss' %}"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-close"></use></svg></button>
+    <span class="toast__timer"></span>
+  </div>
+</template>

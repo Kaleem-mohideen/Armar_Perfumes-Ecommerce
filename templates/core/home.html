@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% load i18n static core_tags %}
+{% block title %}{{ STORE.NAME }} — {% translate "Luxury Attars & Fine Fragrance Oils" %}{% endblock %}
+{% block body_class %}page-home{% endblock %}
+
+{% block content %}
+{% include "components/hero_slider.html" with slides=hero_slides %}
+
+{# ============================ MARQUEE ============================ #}
+<div class="marquee" aria-hidden="true">
+  <div class="marquee__track">
+    {% for i in "12" %}
+      <span>{% translate "Alcohol-free" %}</span><i>✦</i>
+      <span>{% translate "Hand-blended in small batches" %}</span><i>✦</i>
+      <span>{% translate "Aged for 40 days" %}</span><i>✦</i>
+      <span>{% translate "Ethically sourced" %}</span><i>✦</i>
+      <span>{% translate "Long-lasting" %}</span><i>✦</i>
+      <span>{% translate "Gift-ready packaging" %}</span><i>✦</i>
+    {% endfor %}
+  </div>
+</div>
+
+{# ============================ COLLECTIONS ============================ #}
+{% if categories %}
+<section class="section" id="collections">
+  <div class="container">
+    {% translate "Best-selling collections" as t_title %}{% translate "Most loved" as t_eyebrow %}{% translate "Shop all" as t_link %}
+    {% url 'catalog:product_list' as shop_url %}
+    {% include "components/section_heading.html" with eyebrow=t_eyebrow title=t_title link_url=shop_url link_label=t_link %}
+    <div class="collections">
+      {% for category in categories %}
+        <a class="collection-card reveal" style="--i: {{ forloop.counter0 }}" href="{{ category.get_absolute_url }}">
+          <div class="collection-card__media">
+            {% if category.image %}
+              <img src="{{ category.image.url }}" alt="" loading="lazy">
+            {% else %}
+              {% include "components/bottle_art.html" with palette=category.palette shape=category.shape label=category.name %}
+            {% endif %}
+          </div>
+          <div class="collection-card__body">
+            <span class="collection-card__rank">#{{ forloop.counter }}</span>
+            <span class="collection-card__count">{% blocktranslate count n=category.product_count %}{{ n }} fragrance{% plural %}{{ n }} fragrances{% endblocktranslate %}</span>
+            <h3 class="collection-card__title">{{ category.name }}</h3>
+            {% if category.tagline %}<p class="collection-card__tagline">{{ category.tagline }}</p>{% endif %}
+            <span class="collection-card__cta">{% translate "Discover" %} {% icon 'arrow-right' 16 'flip-rtl' %}</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ============================ PRODUCT TABS ============================ #}
+<section class="section section--white">
+  <div class="container">
+    <div class="section-heading section-heading--center">
+      <div>
+        <p class="eyebrow">{% translate "The edit" %}</p>
+        <h2 class="section-heading__title">{% translate "Loved by connoisseurs" %}</h2>
+      </div>
+    </div>
+    <div class="tabs" data-tabs>
+      <div class="tabs__list tabs__list--center" role="tablist" aria-label="{% translate 'Product collections' %}">
+        <button class="tabs__tab" role="tab" id="tab-best" aria-controls="panel-best" aria-selected="true">{% translate "Bestsellers" %}</button>
+        <button class="tabs__tab" role="tab" id="tab-new" aria-controls="panel-new" aria-selected="false" tabindex="-1">{% translate "New arrivals" %}</button>
+        <button class="tabs__tab" role="tab" id="tab-featured" aria-controls="panel-featured" aria-selected="false" tabindex="-1">{% translate "Editor's picks" %}</button>
+      </div>
+      <div class="tabs__panel" role="tabpanel" id="panel-best" aria-labelledby="tab-best">
+        {% include "components/carousel.html" with products=bestsellers %}
+      </div>
+      <div class="tabs__panel" role="tabpanel" id="panel-new" aria-labelledby="tab-new" hidden data-src="{% url 'catalog:strip' %}?kind=new">
+        {% include "components/card_skeletons.html" %}
+        <noscript><a class="link-arrow" href="{% url 'catalog:product_list' %}?sort=newest">{% translate "See new arrivals" %}</a></noscript>
+      </div>
+      <div class="tabs__panel" role="tabpanel" id="panel-featured" aria-labelledby="tab-featured" hidden data-src="{% url 'catalog:strip' %}?kind=featured">
+        {% include "components/card_skeletons.html" %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ============================ COMBO OFFERS ============================ #}
+{% if combos %}
+<section class="section section--cream">
+  <div class="container">
+    {% translate "Better together" as t_title %}{% translate "Combo offers" as t_eyebrow %}{% translate "Curated pairings that layer beautifully — and cost less together." as t_text %}{% url 'offers:list' as offers_url %}{% translate "All offers" as t_link %}
+    {% include "components/section_heading.html" with eyebrow=t_eyebrow title=t_title text=t_text link_url=offers_url link_label=t_link %}
+    <div class="combo-grid">{% for combo in combos|slice:":2" %}{% include "offers/partials/_combo_card.html" %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+{# ============================ SCENT FAMILIES ============================ #}
+<section class="section section--dark families-section">
+  <div class="container">
+    {% translate "Find your olfactive family" as t_title %}{% translate "Every fragrance belongs to a family. Hover, tap and explore the one that feels like home." as t_text %}{% translate "The language of scent" as t_eyebrow %}
+    {% include "components/section_heading.html" with eyebrow=t_eyebrow title=t_title text=t_text tone="dark" %}
+    <div class="families" data-families>
+      {% for family in scent_families %}
+        <a class="family reveal {% if forloop.first %}is-active{% endif %}" style="--i: {{ forloop.counter0 }}; --family: {{ family.palette.liquid }}; --family-glow: {{ family.palette.glow }}" href="{% url 'catalog:product_list' %}?scent={{ family.value }}" data-family>
+          <img class="family__img" src="{% static family.image %}" alt="" loading="lazy">
+          <span class="family__index">0{{ forloop.counter }}</span>
+          <span class="family__name">{{ family.label }}</span>
+          <span class="family__detail">
+            <span class="family__mood">{{ family.mood }}</span>
+            <span class="family__desc">{{ family.description }}</span>
+            <span class="family__notes">{% for note in family.notes %}<span>{{ note }}</span>{% endfor %}</span>
+            <span class="family__cta">{% translate "Explore" %} {% icon 'arrow-right' 16 'flip-rtl' %}</span>
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ============================ SCENT FINDER CTA ============================ #}
+<section class="section finder-cta" style="--bg: url('{% static "img/hero/hero-showroom.jpg" %}')">
+  <div class="container finder-cta__inner">
+    <div class="finder-cta__text reveal">
+      <p class="eyebrow eyebrow--gold">{% translate "Not sure where to begin?" %}</p>
+      <h2>{% translate "Meet your signature in" %} <em class="text-gold">{% translate "60 seconds" %}</em></h2>
+      <p class="lead lead--light mt-2">{% translate "Four intuitive questions about your moments and moods. Our Scent Finder does the rest — matching you to the attars made for you." %}</p>
+      <a class="btn btn--gold btn--lg mt-4" href="{% url 'catalog:scent_finder' %}">{% icon 'sparkle' 18 %} {% translate "Start the Scent Finder" %}</a>
+    </div>
+    <div class="finder-cta__preview reveal" style="--i: 1" aria-hidden="true">
+      <div class="finder-cta__card">
+        <p class="finder-cta__q">{% translate "Which moment speaks to you?" %}</p>
+        <span class="finder-cta__opt">🌹 {% translate "A garden in full bloom" %}</span>
+        <span class="finder-cta__opt is-picked">🔥 {% translate "Evening by the fireside" %}</span>
+        <span class="finder-cta__opt">🌊 {% translate "Sea breeze at dawn" %}</span>
+        <div class="finder-cta__progress"><span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ============================ CRAFT / STORY ============================ #}
+<section class="section section--cream craft">
+  <div class="container craft__inner">
+    <div class="craft__visual reveal">
+      <div class="craft__arch">
+        <img src="{% static 'img/editorial/atelier.jpg' %}" alt="{% translate 'Perfumer’s table with attar vials, rose petals, saffron and agarwood' %}" loading="lazy">
+      </div>
+      <div class="craft__seal">
+        <svg class="craft__seal-ring" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="seal-circle" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs><text><textPath href="#seal-circle" textLength="286" lengthAdjust="spacingAndGlyphs">{% translate "HAND-BLENDED · SMALL BATCH · ALCOHOL-FREE ·" %}</textPath></text></svg>
+        {% icon 'leaf' 24 %}
+      </div>
+    </div>
+    <div class="craft__text">
+      <p class="eyebrow reveal">{% translate "The art of attar" %}</p>
+      <h2 class="reveal">{% translate "Distilled slowly. Aged patiently." %} <em class="text-gold">{% translate "Worn intimately." %}</em></h2>
+      <p class="lead mt-2 reveal">{% translate "Our perfumers follow the centuries-old deg-bhapka method — copper stills, wood fires and sandalwood oil that gently captures every petal and resin. Each batch rests for weeks before bottling, so it unfolds on your skin the way it was meant to." %}</p>
+      <div class="stats">
+        <div class="stat reveal" style="--i: 0"><span class="stat__num" data-count-to="40">40</span><span class="stat__label">{% translate "Days of ageing" %}</span></div>
+        <div class="stat reveal" style="--i: 1"><span class="stat__num" data-count-to="100" data-suffix="%">100%</span><span class="stat__label">{% translate "Alcohol-free" %}</span></div>
+        <div class="stat reveal" style="--i: 2"><span class="stat__num" data-count-to="12" data-suffix="h+">12h+</span><span class="stat__label">{% translate "Longevity" %}</span></div>
+        <div class="stat reveal" style="--i: 3"><span class="stat__num" data-count-to="50" data-suffix="+">50+</span><span class="stat__label">{% translate "Rare botanicals" %}</span></div>
+      </div>
+      <a class="link-arrow mt-4" href="{% url 'core:about' %}">{% translate "Read our story" %} {% icon 'arrow-right' 16 'flip-rtl' %}</a>
+    </div>
+  </div>
+</section>
+
+{# ============================ TESTIMONIALS ============================ #}
+<section class="section section--dark testimonials">
+  <div class="container">
+    {% translate "Words on the skin" as t_title %}{% translate "Kind words" as t_eyebrow %}
+    {% include "components/section_heading.html" with eyebrow=t_eyebrow title=t_title tone="dark" align="center" %}
+    <div class="quotes" data-carousel>
+      <div class="quotes__track" data-carousel-track tabindex="0">
+        {% blocktranslate asvar q1 %}Royal Oud is the most complimented thing I own. One swipe in the morning and it's still there at dinner.{% endblocktranslate %}
+        {% blocktranslate asvar q2 %}The Taifi Rose is pure poetry — soft, dewy and so elegant. The gift box made my mother cry happy tears.{% endblocktranslate %}
+        {% blocktranslate asvar q3 %}I've tried attars from all over. The depth and smoothness here is something else. Customer care was wonderful too.{% endblocktranslate %}
+        {% blocktranslate asvar q4 %}Mitti takes me straight back to monsoon afternoons at my grandmother's house. Absolute nostalgia in a bottle.{% endblocktranslate %}
+        <figure class="quote"><div class="quote__stars">{% rating_stars 5 None "md" %}</div><blockquote>“{{ q1 }}”</blockquote><figcaption><span class="avatar">AK</span><span><strong>Aisha K.</strong><small>Royal Oud · Mumbai</small></span></figcaption></figure>
+        <figure class="quote"><div class="quote__stars">{% rating_stars 5 None "md" %}</div><blockquote>“{{ q2 }}”</blockquote><figcaption><span class="avatar">RM</span><span><strong>Rohan M.</strong><small>Taifi Rose · Pune</small></span></figcaption></figure>
+        <figure class="quote"><div class="quote__stars">{% rating_stars 5 None "md" %}</div><blockquote>“{{ q3 }}”</blockquote><figcaption><span class="avatar">FS</span><span><strong>Fatima S.</strong><small>Shamama · Hyderabad</small></span></figcaption></figure>
+        <figure class="quote"><div class="quote__stars">{% rating_stars 5 None "md" %}</div><blockquote>“{{ q4 }}”</blockquote><figcaption><span class="avatar">AN</span><span><strong>Arjun N.</strong><small>Mitti · Kochi</small></span></figcaption></figure>
+      </div>
+      <div class="carousel__controls">
+        <div class="carousel__progress"><span data-carousel-progress></span></div>
+        <button class="carousel__btn" type="button" data-carousel-prev aria-label="{% translate 'Previous' %}">{% icon 'arrow-left' 18 'flip-rtl' %}</button>
+        <button class="carousel__btn" type="button" data-carousel-next aria-label="{% translate 'Next' %}">{% icon 'arrow-right' 18 'flip-rtl' %}</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ============================ PROMO TILES ============================ #}
+<section class="section">
+  <div class="container promos">
+    <a class="promo promo--dark reveal" href="{{ discovery_url }}">
+      <div class="promo__text">
+        <p class="eyebrow eyebrow--gold">{% translate "Discovery coffret" %}</p>
+        <h3 class="promo__title">{% translate "Six signatures. One keepsake box." %}</h3>
+        <p class="muted-on-dark">{% translate "Explore our most-loved attars in 2ml vials before choosing your full bottle." %}</p>
+        <span class="btn btn--gold btn--sm mt-2">{% translate "Discover gift sets" %}</span>
+      </div>
+      <div class="promo__art"><img src="{% static 'img/editorial/discovery.jpg' %}" alt="" loading="lazy"></div>
+    </a>
+    <a class="promo promo--cream reveal" style="--i: 1" href="{{ gifting_url }}">
+      <div class="promo__text">
+        <p class="eyebrow">{% translate "Gifting, perfected" %}</p>
+        <h3 class="promo__title">{% translate "Wrapped by hand, sealed with gold." %}</h3>
+        <p class="muted">{% translate "Complimentary luxury gift wrap and a handwritten note with every order." %}</p>
+        <span class="btn btn--dark btn--sm mt-2">{% translate "Shop bestsellers" %}</span>
+      </div>
+      <div class="promo__art"><img src="{% static 'img/editorial/gifting.jpg' %}" alt="" loading="lazy"></div>
+    </a>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/pages/home.js' %}" defer></script>{% endblock %}

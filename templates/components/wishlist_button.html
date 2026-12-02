@@ -1,0 +1,12 @@
+{% load i18n core_tags %}
+
+<form class="wish-form {{ css }}" method="post" action="{% url 'wishlist:toggle' product.pk %}" data-wishlist-form data-product-id="{{ product.pk }}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button type="submit" class="wish-btn {% if product.pk in wishlist_ids %}is-active{% endif %} {% if label %}wish-btn--labelled{% endif %}"
+          aria-pressed="{% if product.pk in wishlist_ids %}true{% else %}false{% endif %}"
+          aria-label="{% blocktranslate with name=product.name %}Save {{ name }} to wishlist{% endblocktranslate %}">
+    {% icon 'heart' 20 %}{% if label %}<span class="wish-btn__label">{% translate "Wishlist" %}</span>{% endif %}
+  </button>
+</form>
+

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n core_tags %}
+{% block title %}{% translate "Your bag" %} | {{ STORE.NAME }}{% endblock %}
+{% block body_class %}page-cart{% endblock %}
+
+{% block content %}
+<section class="section section--tight">
+  <div class="container">
+    <div class="page-title">
+      <h1>{% translate "Your bag" %}</h1>
+      {% include "orders/partials/_checkout_steps.html" with step=1 %}
+    </div>
+    <div data-cart-page>{% include "cart/partials/_cart_page_body.html" %}</div>
+  </div>
+</section>
+
+{% if suggestions %}
+<section class="section section--white">
+  <div class="container">
+    {% translate "Pairs beautifully with your bag" as t_title %}{% translate "You may also love" as t_eyebrow %}
+    {% include "components/section_heading.html" with eyebrow=t_eyebrow title=t_title %}
+    {% include "components/card_grid.html" with products=suggestions css="product-grid--4" %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,4 @@
+{# Grid of product cards. Args: products, css #}
+<div class="product-grid {{ css }}">
+  {% for product in products %}{% include "components/product_card.html" %}{% endfor %}
+</div>

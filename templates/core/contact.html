@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load i18n static core_tags %}
+{% block title %}{% translate "Contact" %} | {{ STORE.NAME }}{% endblock %}
+{% block content %}
+{% translate "We'd love to hear from you" as t_title %}{% translate "Fragrance concierge" as t_eyebrow %}{% translate "Need help choosing, tracking an order or planning a wedding gift? Write to us." as t_text %}
+{% static "img/editorial/gifting.jpg" as banner %}{% include "components/page_hero.html" with title=t_title eyebrow=t_eyebrow text=t_text image=banner %}
+<section class="section">
+  <div class="container contact">
+    <div class="contact__info">
+      <h2 class="contact__heading">{% translate "Reach us directly" %}</h2>
+      <p class="contact__intro">{% translate "Choose whatever suits you — every message is answered by a real fragrance expert." %}</p>
+
+      <div class="contact-cards">
+        <a class="contact-card" href="mailto:{{ STORE.SUPPORT_EMAIL }}?subject={% filter urlencode %}{% translate 'Question for the fragrance concierge' %}{% endfilter %}" data-email-subject="{% translate 'Question for the fragrance concierge' %}">
+          <span class="contact-card__icon">{% icon 'mail' 22 %}</span>
+          <span class="contact-card__body">
+            <span class="contact-card__label">{% translate "Email us" %}</span>
+            <span class="contact-card__value">{{ STORE.SUPPORT_EMAIL }}</span>
+            <span class="contact-card__hint">{% translate "Replies within 24 hours" %}</span>
+          </span>
+          <span class="contact-card__go">{% icon 'arrow-right' 18 'flip-rtl' %}</span>
+        </a>
+        <a class="contact-card" href="tel:{{ STORE.SUPPORT_PHONE|cut:' ' }}">
+          <span class="contact-card__icon">{% icon 'phone' 22 %}</span>
+          <span class="contact-card__body">
+            <span class="contact-card__label">{% translate "Call us" %}</span>
+            <span class="contact-card__value">{{ STORE.SUPPORT_PHONE }}</span>
+            <span class="contact-card__hint">{% translate "Mon – Sat, 10am – 7pm IST" %}</span>
+          </span>
+          <span class="contact-card__go">{% icon 'arrow-right' 18 'flip-rtl' %}</span>
+        </a>
+        {% if STORE.WHATSAPP_NUMBER %}
+        <a class="contact-card" href="https://wa.me/{{ STORE.WHATSAPP_NUMBER }}" target="_blank" rel="noopener">
+          <span class="contact-card__icon">{% icon 'whatsapp' 22 %}</span>
+          <span class="contact-card__body">
+            <span class="contact-card__label">{% translate "WhatsApp" %}</span>
+            <span class="contact-card__value">{% translate "Chat with us" %}</span>
+            <span class="contact-card__hint">{% translate "Quick answers on the go" %}</span>
+          </span>
+          <span class="contact-card__go">{% icon 'arrow-right' 18 'flip-rtl' %}</span>
+        </a>
+        {% endif %}
+        <a class="contact-card" href="{% url 'orders:track' %}">
+          <span class="contact-card__icon">{% icon 'truck' 22 %}</span>
+          <span class="contact-card__body">
+            <span class="contact-card__label">{% translate "Existing order?" %}</span>
+            <span class="contact-card__value">{% translate "Track it instantly" %}</span>
+            <span class="contact-card__hint">{% translate "Live status with your order number" %}</span>
+          </span>
+          <span class="contact-card__go">{% icon 'arrow-right' 18 'flip-rtl' %}</span>
+        </a>
+      </div>
+    </div>
+
+    <form class="panel contact__form" id="contact-form" method="post" novalidate>
+      {% csrf_token %}
+      <h2 class="contact__heading">{% translate "Send a message" %}</h2>
+      <p class="contact__intro">{% translate "Tell us a little about what you love — we'll suggest the perfect attar." %}</p>
+      <div class="form-grid form-grid--2">
+        {{ form.name.as_field_group }}
+        {{ form.email.as_field_group }}
+        {{ form.phone.as_field_group }}
+        {{ form.topic.as_field_group }}
+        <div class="span-2">{{ form.message.as_field_group }}</div>
+      </div>
+      <button class="btn btn--dark mt-4" type="submit" data-loading-on-submit>{% translate "Send message" %} {% icon 'arrow-right' 16 'flip-rtl' %}</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

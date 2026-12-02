@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n static core_tags %}
+{% block title %}{% translate "FAQ & shipping" %} | {{ STORE.NAME }}{% endblock %}
+{% block content %}
+{% translate "Questions, answered" as t_title %}{% translate "Client care" as t_eyebrow %}
+{% static "img/hero/hero-oud.jpg" as banner %}{% include "components/page_hero.html" with title=t_title eyebrow=t_eyebrow align="center" image=banner %}
+<section class="section">
+  <div class="container container--text">
+    <div class="accordion accordion--faq">
+      <details class="accordion__item reveal" open><summary>{% translate "What is an attar?" %} {% icon 'plus' 18 %}</summary>
+        <div class="accordion__body"><p>{% translate "An attar is a concentrated, alcohol-free perfume oil traditionally distilled from botanicals into a sandalwood base. It is applied directly to the skin and lasts far longer than most sprays." %}</p></div></details>
+      <details class="accordion__item reveal"><summary>{% translate "How long does an attar last?" %} {% icon 'plus' 18 %}</summary>
+        <div class="accordion__body"><p>{% translate "Most of our attars last 6 to 12 hours on skin and even longer on clothing. Each product page shows its longevity and projection." %}</p></div></details>
+      <details class="accordion__item reveal"><summary>{% translate "How much does shipping cost?" %} {% icon 'plus' 18 %}</summary>
+        <div class="accordion__body"><p>{% blocktranslate with amount=STORE.FREE_SHIPPING_THRESHOLD|currency flat=STORE.SHIPPING_FLAT_RATE|currency %}Shipping is free on orders above {{ amount }}. Below that a flat fee of {{ flat }} applies anywhere in India.{% endblocktranslate %}</p></div></details>
+      <details class="accordion__item reveal"><summary>{% translate "When will my order arrive?" %} {% icon 'plus' 18 %}</summary>
+        <div class="accordion__body"><p>{% translate "Orders are dispatched within 24 hours and usually arrive in 3–6 business days. You can follow your order any time on the Track Order page." %}</p></div></details>
+      <details class="accordion__item reveal"><summary>{% translate "Do you offer cash on delivery?" %} {% icon 'plus' 18 %}</summary>
+        <div class="accordion__body"><p>{% translate "Yes — cash on delivery is available across India. Online payments are coming soon." %}</p></div></details>
+      <details class="accordion__item reveal"><summary>{% translate "What is your returns policy?" %} {% icon 'plus' 18 %}</summary>
+        <div class="accordion__body"><p>{% translate "Unopened products can be returned within 7 days of delivery. For hygiene reasons opened attars cannot be returned, which is why we recommend our 3 ml sizes to discover a scent first." %}</p></div></details>
+    </div>
+    <div class="panel panel--cream text-center mt-6">
+      <h2 class="panel__title" style="justify-content:center">{% translate "Still curious?" %}</h2>
+      <p class="muted">{% translate "Our fragrance concierge is happy to help you choose." %}</p>
+      <a class="btn btn--dark mt-3" href="{% url 'core:contact' %}">{% translate "Contact us" %}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

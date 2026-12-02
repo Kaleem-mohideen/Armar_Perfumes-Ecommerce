@@ -1,0 +1,8 @@
+{% load i18n %}
+<span class="stars stars--{{ size }}" role="img" aria-label="{% blocktranslate with r=rating|floatformat:1 %}Rated {{ r }} out of 5{% endblocktranslate %}">
+  <span class="stars__row" aria-hidden="true">
+    {% for fill in stars %}<span class="stars__star" style="--fill: {{ fill }}%"><svg viewBox="0 0 24 24"><use href="#i-star"></use></svg></span>{% endfor %}
+  </span>
+  {% if show_value %}<span class="stars__value">{{ rating|floatformat:1 }}</span>{% endif %}
+  {% if count is not None %}<span class="stars__count">({{ count }})</span>{% endif %}
+</span>

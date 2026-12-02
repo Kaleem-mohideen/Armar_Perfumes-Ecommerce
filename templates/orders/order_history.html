@@ -1,0 +1,16 @@
+{% extends "accounts/account_base.html" %}
+{% load i18n core_tags %}
+{% block title %}{% translate "My orders" %} | {{ STORE.NAME }}{% endblock %}
+{% block account_content %}
+<div class="account-head"><h1 class="account-title">{% translate "My orders" %}</h1></div>
+{% if orders %}
+  <ul class="order-cards">
+    {% for order in orders %}
+      {% include "orders/partials/_order_card.html" %}
+    {% endfor %}
+  </ul>
+{% else %}
+  {% translate "No orders yet" as t_title %}{% translate "When you place an order it will appear here, with live tracking." as t_text %}{% translate "Start shopping" as t_action %}{% url 'catalog:product_list' as shop_url %}
+  {% include "components/empty_state.html" with icon="package" title=t_title text=t_text action_url=shop_url action_label=t_action %}
+{% endif %}
+{% endblock %}

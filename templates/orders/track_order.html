@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load i18n static core_tags %}
+{% block title %}{% translate "Track your order" %} | {{ STORE.NAME }}{% endblock %}
+{% block content %}
+{% translate "Track your order" as t_title %}{% translate "Client care" as t_eyebrow %}{% translate "Enter your order number and the email used at checkout." as t_text %}
+{% static "img/hero/hero-showroom.jpg" as banner %}{% include "components/page_hero.html" with title=t_title eyebrow=t_eyebrow text=t_text align="center" image=banner %}
+<section class="section section--tight">
+  <div class="container container--narrow">
+    <form class="panel track-form" method="get">
+      {{ form }}
+      <button class="btn btn--dark btn--block mt-3" type="submit">{% icon 'search' 16 %} {% translate "Track order" %}</button>
+    </form>
+    {% if order %}
+      <div class="panel mt-4 reveal">
+        <h2 class="panel__title">{{ order.number }} <span class="status-pill status-pill--{{ order.status }}">{{ order.get_status_display }}</span></h2>
+        <p class="muted">{% blocktranslate with date=order.created_at|date:"j F Y" %}Placed on {{ date }}{% endblocktranslate %}</p>
+        {% include "orders/partials/_tracker.html" %}
+        {% include "orders/partials/_order_items.html" %}
+        <a class="link-arrow mt-3" href="{{ order.get_absolute_url }}">{% translate "Full order details" %} {% icon 'arrow-right' 14 'flip-rtl' %}</a>
+      </div>
+      {% if not user.is_authenticated %}
+        <div class="guest-cta mt-3">
+          <div class="guest-cta__account">
+            {% if has_account %}
+              <div><strong>{% translate "See all your orders in one place" %}</strong>
+                <p class="muted">{% translate "Sign in to the account for this email to view your full order history." %}</p></div>
+              <a class="btn btn--dark btn--sm" href="{% url 'accounts:login' %}?next={{ order.get_absolute_url|urlencode }}">{% icon 'user' 14 %} {% translate "Sign in" %}</a>
+            {% else %}
+              <div><strong>{% translate "Never type an order number again" %}</strong>
+                <p class="muted">{% translate "Create an account with this email — once confirmed, all your past orders appear automatically." %}</p></div>
+              <a class="btn btn--gold btn--sm" href="{{ signup_url }}">{% icon 'sparkle' 14 %} {% translate "Create account" %}</a>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

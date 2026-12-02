@@ -1,0 +1,45 @@
+{% load i18n core_tags %}
+<header class="site-header" data-header>
+  <div class="container site-header__inner">
+    <div class="site-header__start">
+      <a class="menu-toggle" href="{% url 'catalog:product_list' %}" role="button" data-overlay-open="site-menu" aria-controls="site-menu" aria-expanded="false">
+        <span class="menu-toggle__lines" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="menu-toggle__label">{% translate "Menu" %}</span>
+      </a>
+      <button class="header-link hide-mobile" type="button" data-overlay-open="search-overlay" aria-controls="search-overlay">
+        {% icon 'search' 18 %}<span>{% translate "Search" %}</span>
+      </button>
+    </div>
+
+    <a class="brand" href="{% url 'core:home' %}" aria-label="{{ STORE.NAME }} — {% translate 'home' %}">
+      {% include "components/logo_mark.html" %}
+      <span class="brand__text">
+        <span class="brand__name">{{ STORE.NAME }}</span>
+        <span class="brand__tag">{{ STORE.TAGLINE }}</span>
+      </span>
+    </a>
+
+    <div class="site-header__end">
+      <button class="icon-btn hide-desktop" type="button" data-overlay-open="search-overlay" aria-controls="search-overlay" aria-label="{% translate 'Search' %}">
+        {% icon 'search' 21 %}
+      </button>
+      <a class="icon-btn hide-mobile" href="{% if user.is_authenticated %}{% url 'accounts:dashboard' %}{% else %}{% url 'accounts:login' %}{% endif %}" aria-label="{% translate 'Account' %}">
+        {% if user.is_authenticated %}<span class="avatar avatar--xs">{{ user.initials }}</span>{% else %}{% icon 'user' 21 %}{% endif %}
+      </a>
+      {% if user.is_authenticated %}
+      <a class="icon-btn" href="{% url 'notifications:list' %}" data-overlay-open="notifications-drawer" aria-controls="notifications-drawer" aria-label="{% translate 'Notifications' %}">
+        {% icon 'bell' 21 %}
+        <span class="count-badge count-badge--rose" data-notification-count {% if not unread_notifications %}hidden{% endif %}>{{ unread_notifications }}</span>
+      </a>
+      {% endif %}
+      <a class="icon-btn hide-mobile" href="{% url 'wishlist:detail' %}" aria-label="{% translate 'Wishlist' %}">
+        {% icon 'heart' 21 %}
+        <span class="count-badge" data-wishlist-count {% if not wishlist_ids %}hidden{% endif %}>{{ wishlist_ids|length }}</span>
+      </a>
+      <a class="icon-btn" href="{% url 'cart:detail' %}" data-overlay-open="cart-drawer" aria-controls="cart-drawer" aria-label="{% translate 'Shopping bag' %}">
+        {% icon 'bag' 21 %}
+        <span class="count-badge count-badge--gold" data-cart-count {% if not cart.count %}hidden{% endif %}>{{ cart.count }}</span>
+      </a>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,32 @@
+{% load i18n core_tags %}
+<dialog class="overlay overlay--top" id="search-overlay" aria-label="{% translate 'Search' %}" data-overlay>
+  <div class="overlay__backdrop" data-overlay-close></div>
+  <div class="overlay__panel search-panel">
+    <div class="container">
+      <form class="search-panel__form" action="{% url 'catalog:product_list' %}" method="get" role="search" data-search-form>
+        {% icon 'search' 26 'search-panel__icon' %}
+        <input class="search-panel__input" type="search" name="q" autocomplete="off" spellcheck="false"
+               placeholder="{% translate 'Search by name, note or mood…' %}" aria-label="{% translate 'Search fragrances' %}" data-search-input>
+        <button class="icon-btn" type="button" data-overlay-close aria-label="{% translate 'Close search' %}">{% icon 'close' 24 %}</button>
+      </form>
+      <div class="search-panel__body">
+        <div class="search-panel__suggest" data-search-default>
+          <p class="eyebrow">{% translate "Popular searches" %}</p>
+          <div class="chip-row">
+            <a class="chip" href="{% url 'catalog:product_list' %}?q=oud" data-search-term="oud">Oud</a>
+            <a class="chip" href="{% url 'catalog:product_list' %}?q=rose" data-search-term="rose">{% translate "Rose" %}</a>
+            <a class="chip" href="{% url 'catalog:product_list' %}?q=musk" data-search-term="musk">{% translate "Musk" %}</a>
+            <a class="chip" href="{% url 'catalog:product_list' %}?q=sandalwood" data-search-term="sandalwood">{% translate "Sandalwood" %}</a>
+            <a class="chip" href="{% url 'catalog:product_list' %}?q=saffron" data-search-term="saffron">{% translate "Saffron" %}</a>
+            <a class="chip" href="{% url 'catalog:product_list' %}?q=amber" data-search-term="amber">{% translate "Amber" %}</a>
+          </div>
+          <p class="eyebrow mt-4">{% translate "Browse collections" %}</p>
+          <div class="chip-row">
+            {% for category in nav_categories %}<a class="chip chip--outline" href="{{ category.get_absolute_url }}">{{ category.name }}</a>{% endfor %}
+          </div>
+        </div>
+        <div class="search-results" data-search-results aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</dialog>

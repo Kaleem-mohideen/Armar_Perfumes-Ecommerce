@@ -1,0 +1,10 @@
+{% load core_tags %}
+{# Args: eyebrow, title, text, link_url, link_label, align ("center"), tone ("dark") #}
+<div class="section-heading {% if align == 'center' %}section-heading--center{% endif %} {% if tone == 'dark' %}section-heading--dark{% endif %}">
+  <div>
+    {% if eyebrow %}<p class="eyebrow {% if tone == 'dark' %}eyebrow--gold{% endif %}">{{ eyebrow }}</p>{% endif %}
+    <h2 class="section-heading__title">{{ title }}</h2>
+    {% if text %}<p class="section-heading__text">{{ text }}</p>{% endif %}
+  </div>
+  {% if link_url %}<a class="link-arrow" href="{{ link_url }}">{{ link_label }} {% icon 'arrow-right' 16 %}</a>{% endif %}
+</div>

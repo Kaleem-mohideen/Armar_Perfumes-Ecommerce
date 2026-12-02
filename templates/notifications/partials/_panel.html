@@ -1,0 +1,21 @@
+{% load i18n core_tags %}
+{% if items %}
+  <ul class="notice-list">
+    {% for n in items %}
+      <li>
+        <a class="notice {% if not n.is_read %}is-unread{% endif %}" href="{% url 'notifications:open' n.pk %}">
+          <span class="notice__icon notice__icon--{{ n.kind }}">{% icon n.icon 18 %}</span>
+          <span class="notice__body">
+            <span class="notice__title">{{ n.title }}</span>
+            {% if n.body %}<span class="notice__text">{{ n.body }}</span>{% endif %}
+            <span class="notice__time">{{ n.created_at|ago }}</span>
+          </span>
+          {% if not n.is_read %}<span class="notice__dot" aria-label="{% translate 'Unread' %}"></span>{% endif %}
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  {% translate "You're all caught up" as t_title %}{% translate "Order updates and account news will appear here." as t_text %}
+  {% include "components/empty_state.html" with icon="check-circle" title=t_title text=t_text %}
+{% endif %}

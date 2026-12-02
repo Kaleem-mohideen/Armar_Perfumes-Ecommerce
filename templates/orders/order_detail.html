@@ -1,0 +1,22 @@
+{% extends base_template|default:"accounts/account_base.html" %}
+{% load i18n core_tags %}
+{% block title %}{% translate "Order" %} {{ order.number }} | {{ STORE.NAME }}{% endblock %}
+{% block account_content %}
+<div class="account-head">
+  <div>
+    {% if is_guest_view %}
+      <a class="link-arrow" href="{% url 'orders:track' %}">{% icon 'arrow-left' 14 'flip-rtl' %} {% translate "Track another order" %}</a>
+    {% else %}
+      <a class="link-arrow" href="{% url 'orders:history' %}">{% icon 'arrow-left' 14 'flip-rtl' %} {% translate "All orders" %}</a>
+    {% endif %}
+    <h1 class="account-title mt-2">{% translate "Order" %} {{ order.number }}</h1>
+    <p class="muted">{% blocktranslate with date=order.created_at|date:"j F Y, g:i a" %}Placed on {{ date }}{% endblocktranslate %}</p>
+  </div>
+  <span class="status-pill status-pill--{{ order.status }}">{{ order.get_status_display }}</span>
+</div>
+<div class="panel">{% include "orders/partials/_tracker.html" %}{% include "orders/partials/_order_meta.html" %}</div>
+<div class="panel mt-3"><h2 class="panel__title">{% translate "Items" %}</h2>{% include "orders/partials/_order_items.html" %}</div>
+{% if is_guest_view and not user.is_staff %}
+  {% include "orders/partials/_guest_account_cta.html" %}
+{% endif %}
+{% endblock %}

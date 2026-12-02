@@ -1,0 +1,9 @@
+{% load i18n core_tags %}
+<div class="ship-progress {% if not cart.free_shipping_remaining %}is-complete{% endif %}">
+  {% if cart.free_shipping_remaining %}
+    <p>{% icon 'truck' 18 %} <span>{% blocktranslate with amount=cart.free_shipping_remaining|currency %}You're <strong>{{ amount }}</strong> away from complimentary shipping{% endblocktranslate %}</span></p>
+  {% else %}
+    <p>{% icon 'check-circle' 18 %} <span>{% translate "Wonderful — your order ships free." %}</span></p>
+  {% endif %}
+  <div class="ship-progress__bar"><span style="width: {{ cart.free_shipping_progress }}%"></span></div>
+</div>

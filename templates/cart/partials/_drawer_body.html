@@ -1,0 +1,24 @@
+{% load i18n core_tags %}
+{% if cart.lines %}
+  <div class="drawer__body">
+    {% include "cart/partials/_ship_progress.html" %}
+    <ul class="lines">
+      {% for line in cart.lines %}{% include "cart/partials/_line_item.html" with layout="drawer" %}{% endfor %}
+    </ul>
+  </div>
+  <div class="drawer__foot cart-foot">
+    <div class="summary-rows">
+      <div class="summary-row"><span>{% translate "Subtotal" %}</span><span>{{ cart.subtotal|currency }}</span></div>
+      {% if cart.discount %}<div class="summary-row summary-row--savings"><span>{% icon 'gift' 14 %} {% translate "Combo savings" %}<small class="summary-row__note">{{ cart.combos.label }}</small></span><span>−{{ cart.discount|currency }}</span></div>{% endif %}
+      {% if cart.savings %}<div class="summary-row summary-row--savings"><span>{% translate "You save" %}</span><span>{{ cart.savings|currency }}</span></div>{% endif %}
+      <div class="summary-row"><span>{% translate "Shipping" %}</span><span>{% if cart.shipping %}{{ cart.shipping|currency }}{% else %}{% translate "Free" %}{% endif %}</span></div>
+    </div>
+    <a class="btn btn--gold btn--block btn--lg mt-2" href="{% url 'orders:checkout' %}">{% icon 'lock' 16 %} {% translate "Secure checkout" %} · {{ cart.total|currency }}</a>
+    <a class="btn btn--ghost btn--block btn--sm" href="{% url 'cart:detail' %}">{% translate "View full bag" %}</a>
+  </div>
+{% else %}
+  <div class="drawer__body">
+    {% translate "Your bag is empty" as t_title %}{% translate "Let's fill it with something that smells like a memory." as t_text %}{% translate "Explore fragrances" as t_action %}{% url 'catalog:product_list' as shop_url %}
+    {% include "components/empty_state.html" with icon="bag" title=t_title text=t_text action_url=shop_url action_label=t_action %}
+  </div>
+{% endif %}

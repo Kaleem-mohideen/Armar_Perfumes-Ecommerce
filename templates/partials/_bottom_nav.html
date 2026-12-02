@@ -1,0 +1,11 @@
+{% load i18n core_tags %}
+<nav class="bottom-nav" aria-label="{% translate 'Quick navigation' %}">
+  <a class="bottom-nav__item {% active_link 'core:home' %}" href="{% url 'core:home' %}">{% icon 'home' 22 %}<span>{% translate "Home" %}</span></a>
+  <a class="bottom-nav__item {% active_link 'catalog:product_list' 'catalog:category' 'catalog:product_detail' %}" href="{% url 'catalog:product_list' %}">{% icon 'grid' 22 %}<span>{% translate "Shop" %}</span></a>
+  <a class="bottom-nav__item bottom-nav__item--feature {% active_link 'catalog:scent_finder' %}" href="{% url 'catalog:scent_finder' %}"><span class="bottom-nav__orb">{% icon 'sparkle' 22 %}</span><span>{% translate "Finder" %}</span></a>
+  <a class="bottom-nav__item {% active_link 'wishlist:detail' %}" href="{% url 'wishlist:detail' %}">
+    <span class="bottom-nav__icon">{% icon 'heart' 22 %}<span class="count-badge" data-wishlist-count {% if not wishlist_ids %}hidden{% endif %}>{{ wishlist_ids|length }}</span></span>
+    <span>{% translate "Wishlist" %}</span>
+  </a>
+  <a class="bottom-nav__item {% active_link 'accounts:dashboard' 'accounts:login' 'accounts:signup' 'accounts:profile' 'orders:history' %}" href="{% if user.is_authenticated %}{% url 'accounts:dashboard' %}{% else %}{% url 'accounts:login' %}{% endif %}">{% icon 'user' 22 %}<span>{% translate "Account" %}</span></a>
+</nav>

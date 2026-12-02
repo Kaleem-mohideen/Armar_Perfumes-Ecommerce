@@ -1,0 +1,23 @@
+{% extends "accounts/account_base.html" %}
+{% load i18n core_tags %}
+{% block title %}{{ title }} | {{ STORE.NAME }}{% endblock %}
+{% block account_content %}
+<div class="account-head">
+  <div><a class="link-arrow" href="{% url 'accounts:address_list' %}">{% icon 'arrow-left' 14 'flip-rtl' %} {% translate "Address book" %}</a><h1 class="account-title mt-2">{{ title }}</h1></div>
+</div>
+<form class="panel" method="post" novalidate>
+  {% csrf_token %}
+  <div class="form-grid form-grid--2">
+    {{ form.full_name.as_field_group }}
+    {{ form.phone_number.as_field_group }}
+    <div class="span-2">{{ form.line1.as_field_group }}</div>
+    <div class="span-2">{{ form.line2.as_field_group }}</div>
+    {{ form.postal_code.as_field_group }}
+    {{ form.state.as_field_group }}
+    <div class="span-2">{{ form.city.as_field_group }}</div>
+    <div class="span-2">{{ form.address_type.as_field_group }}</div>
+    <div class="span-2">{{ form.is_default.as_field_group }}</div>
+  </div>
+  <button class="btn btn--dark mt-4" type="submit">{% translate "Save address" %}</button>
+</form>
+{% endblock %}

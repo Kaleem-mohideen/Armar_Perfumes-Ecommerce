@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n static core_tags %}
+{% block title %}{% translate "Our story" %} | {{ STORE.NAME }}{% endblock %}
+{% block content %}
+{% translate "Crafted the slow way" as t_title %}{% translate "Our story" as t_eyebrow %}{% translate "A house devoted to the ancient art of attar — honest ingredients, patient distillation and fragrances that become part of who you are." as t_text %}
+{% static "img/editorial/atelier.jpg" as banner %}{% include "components/page_hero.html" with title=t_title eyebrow=t_eyebrow text=t_text image=banner %}
+<section class="section">
+  <div class="container craft__inner">
+    <div class="craft__visual reveal"><div class="craft__arch"><img src="{% static 'img/families/woody.jpg' %}" alt="{% translate 'Agarwood, sandalwood and an oud attar' %}" loading="lazy"></div></div>
+    <div class="prose">
+      <p class="eyebrow">{% translate "Heritage" %}</p>
+      <h2>{% translate "From copper stills to your skin" %}</h2>
+      <p>{% translate "Attar making is one of the world's oldest perfumery traditions. Flowers, herbs and woods are slowly distilled in copper degs over wood fires, and their fragrant vapours are captured in a base of sandalwood oil." %}</p>
+      <p>{% translate "We work with master distillers who have practised this craft for generations. Every batch is small, every bottle is filled by hand, and nothing is rushed — our attars rest for weeks so their notes can marry and mellow." %}</p>
+      <h3>{% translate "Our promise" %}</h3>
+      <p>{% translate "No alcohol. No shortcuts. Just pure, concentrated fragrance that lives on your skin and evolves with you through the day." %}</p>
+    </div>
+  </div>
+</section>
+<section class="section section--dark">
+  <div class="container values">
+    <div class="value reveal" style="--i:0"><span class="value__icon">{% icon 'leaf' 26 %}</span><h3>{% translate "Pure ingredients" %}</h3><p>{% translate "Natural essences, ethically sourced from growers we know by name." %}</p></div>
+    <div class="value reveal" style="--i:1"><span class="value__icon">{% icon 'clock' 26 %}</span><h3>{% translate "Patient craft" %}</h3><p>{% translate "Distilled slowly and aged for weeks before a single drop is bottled." %}</p></div>
+    <div class="value reveal" style="--i:2"><span class="value__icon">{% icon 'award' 26 %}</span><h3>{% translate "Lasting quality" %}</h3><p>{% translate "Concentrated oils that linger beautifully — a single swipe is enough." %}</p></div>
+  </div>
+</section>
+{% endblock %}
