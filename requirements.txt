@@ -1,0 +1,6 @@
+Django>=5.2,<6.0
+Pillow>=10.0
+python-dotenv>=1.0
+whitenoise>=6.6
+# PostgreSQL (optional, set DB_ENGINE=postgres):
+# psycopg[binary]>=3.1
